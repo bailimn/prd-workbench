@@ -1,0 +1,2046 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>AI 产品经理工作台 · 低保真原型</title>
+<meta name="viewport" content="width=1440" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #fafaf9;
+    --bg-2: #f4f4f2;
+    --surface: #ffffff;
+    --line: #e8e7e3;
+    --line-2: #d9d8d3;
+    --ink: #1c1c1a;
+    --ink-2: #3a3a37;
+    --ink-3: #6b6a64;
+    --ink-4: #9a988f;
+    --accent: #d54a17;          /* 红橙强调色 */
+    --accent-soft: #fbe9e0;
+    --accent-ink: #8c2f0d;
+    --ai: #5b3df5;              /* AI 紫 */
+    --ai-soft: #ece8ff;
+    --ok: #2f7a4d;
+    --ok-soft: #e3f1e8;
+    --warn: #b46a00;
+    --warn-soft: #fbeed1;
+    --danger: #b22e2e;
+    --danger-soft: #fbe2e0;
+    --shadow-1: 0 1px 0 rgba(20,20,18,.04), 0 1px 2px rgba(20,20,18,.04);
+    --shadow-2: 0 1px 0 rgba(20,20,18,.04), 0 8px 24px rgba(20,20,18,.08);
+    --r-sm: 6px;
+    --r-md: 10px;
+    --r-lg: 14px;
+    --r-xl: 20px;
+    --font-sans: "Noto Sans SC", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --font-serif: "Noto Serif SC", "Songti SC", serif;
+    --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection { background: var(--accent-soft); color: var(--accent-ink); }
+  button { font-family: inherit; cursor: pointer; }
+
+  /* ============ 顶部介绍区 ============ */
+  .doc-header {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 80px 32px 32px;
+  }
+  .doc-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 24px;
+  }
+  .doc-eyebrow::before {
+    content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+  }
+  .doc-title {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: 56px;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    margin: 0 0 18px;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .doc-title em {
+    font-style: italic;
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .doc-sub {
+    max-width: 720px;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--ink-2);
+    margin: 0 0 28px;
+    text-wrap: pretty;
+  }
+  .doc-meta {
+    display: flex; flex-wrap: wrap; gap: 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: 14px 0;
+    margin-top: 36px;
+  }
+  .doc-meta > div {
+    flex: 1; min-width: 160px;
+    padding: 0 20px;
+    border-left: 1px solid var(--line);
+  }
+  .doc-meta > div:first-child { border-left: none; padding-left: 0; }
+  .doc-meta dt {
+    font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--ink-4); margin: 0 0 4px;
+  }
+  .doc-meta dd { margin: 0; font-size: 13px; color: var(--ink-2); }
+  .doc-meta dd strong { color: var(--ink); font-weight: 500; }
+
+  /* ============ 章节 ============ */
+  .section {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 48px 32px;
+    border-top: 1px solid var(--line);
+  }
+  .section + .section { padding-top: 56px; }
+  .sec-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 24px; margin-bottom: 8px;
+  }
+  .sec-num {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-4);
+    letter-spacing: 0.04em;
+  }
+  .sec-title {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: 32px;
+    letter-spacing: -0.01em;
+    margin: 6px 0 8px;
+  }
+  .sec-desc {
+    font-size: 15px; color: var(--ink-2); max-width: 760px; margin: 0 0 28px;
+  }
+  .sec-tags {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    margin-bottom: 28px;
+  }
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: var(--bg-2);
+    color: var(--ink-3);
+    border: 1px solid var(--line);
+  }
+  .tag.accent { background: var(--accent-soft); color: var(--accent-ink); border-color: transparent; }
+  .tag.ai { background: var(--ai-soft); color: var(--ai); border-color: transparent; }
+  .tag.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+
+  /* ============ 屏幕容器 ============ */
+  .screen {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-1);
+  }
+  .screen-tall { /* 让大屏占主导 */ }
+
+  /* === 模拟浏览器 chrome === */
+  .chrome {
+    background: var(--bg-2);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 14px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .chrome-dots { display: flex; gap: 6px; }
+  .chrome-dots i {
+    width: 11px; height: 11px; border-radius: 50%; display: block;
+  }
+  .chrome-dots i:nth-child(1) { background: #fc615d; }
+  .chrome-dots i:nth-child(2) { background: #fdbc40; }
+  .chrome-dots i:nth-child(3) { background: #34c84a; }
+  .chrome-tabs {
+    display: flex; gap: 2px; flex: 1;
+    overflow: hidden;
+  }
+  .chrome-tab {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px 8px 0 0;
+    padding: 5px 14px 5px 12px;
+    font-size: 12px; color: var(--ink-2);
+    display: inline-flex; align-items: center; gap: 6px;
+    border-bottom: none;
+    margin-bottom: -11px;
+    max-width: 220px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .chrome-tab.muted { background: transparent; color: var(--ink-4); border-color: transparent; }
+  .chrome-tab .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: none; }
+  .chrome-url {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ink-3);
+    display: flex; align-items: center; gap: 8px;
+    max-width: 480px;
+  }
+  .chrome-url::before {
+    content: ""; width: 10px; height: 10px;
+    border: 1.5px solid var(--ink-4); border-radius: 50%;
+    border-bottom-color: transparent; transform: rotate(-45deg);
+    flex: none;
+  }
+
+  /* ============ 工作台壳 ============ */
+  .ws { display: grid; grid-template-columns: 280px 1fr; min-height: 720px; }
+  .ws.with-right { grid-template-columns: 280px 1fr 320px; }
+
+  /* 左侧 AI / 导航侧栏 */
+  .ws-left {
+    background: var(--bg);
+    border-right: 1px solid var(--line);
+    display: flex; flex-direction: column;
+    min-height: 100%;
+  }
+  .ws-brand {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .brand-mark {
+    width: 24px; height: 24px; border-radius: 6px;
+    background: var(--ink); color: #fff;
+    display: grid; place-items: center;
+    font-family: var(--font-serif); font-size: 14px;
+    font-weight: 600;
+    position: relative;
+  }
+  .brand-mark::after {
+    content: ""; position: absolute;
+    right: -2px; bottom: -2px;
+    width: 8px; height: 8px; background: var(--accent); border-radius: 50%;
+    border: 2px solid var(--bg);
+  }
+  .ws-brand .proj { color: var(--ink-3); font-weight: 400; }
+  .ws-brand .proj::before { content: "/"; margin-right: 6px; color: var(--ink-4); }
+
+  .ws-nav {
+    padding: 12px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .ws-nav-h {
+    font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--ink-4); padding: 6px 8px;
+  }
+  .ws-nav a {
+    display: flex; align-items: center; gap: 10px;
+    padding: 6px 8px; border-radius: 6px;
+    color: var(--ink-2); font-size: 13px;
+    text-decoration: none;
+  }
+  .ws-nav a:hover { background: var(--bg-2); }
+  .ws-nav a.active { background: var(--ink); color: #fff; }
+  .ws-nav a.active .ico { color: #fff; }
+  .ws-nav .ico {
+    width: 16px; height: 16px; flex: none; color: var(--ink-3);
+  }
+  .ws-nav .count {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-4);
+  }
+  .ws-nav a.active .count { color: rgba(255,255,255,0.6); }
+
+  /* AI Chat 区域 */
+  .ws-ai {
+    flex: 1;
+    display: flex; flex-direction: column;
+    min-height: 0;
+  }
+  .ws-ai-h {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .ws-ai-h .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--ai-soft);
+    color: var(--ai);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .ws-ai-h .pill::before {
+    content: ""; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--ai); box-shadow: 0 0 0 3px rgba(91,61,245,0.18);
+  }
+  .ws-ai-h .actions { margin-left: auto; display: flex; gap: 4px; }
+  .ws-ai-h .actions button {
+    background: transparent; border: none;
+    color: var(--ink-3); padding: 4px;
+    border-radius: 4px;
+  }
+  .ws-ai-h .actions button:hover { background: var(--bg-2); }
+
+  .ws-ai-stream {
+    flex: 1; min-height: 0;
+    overflow: hidden;
+    padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .msg-row {
+    display: flex; gap: 10px;
+    align-items: flex-start;
+  }
+  .avatar {
+    width: 22px; height: 22px; border-radius: 50%; flex: none;
+    display: grid; place-items: center;
+    font-size: 11px; font-weight: 600;
+    margin-top: 1px;
+  }
+  .avatar.user { background: var(--accent); color: #fff; }
+  .avatar.ai { background: #11110f; color: #fff; }
+  .avatar.ai::after { /* spark */
+    content: "✦"; font-size: 11px;
+  }
+  .msg-bubble {
+    flex: 1;
+    font-size: 13px; color: var(--ink-2);
+    line-height: 1.6;
+  }
+  .msg-bubble strong { color: var(--ink); font-weight: 600; }
+  .msg-bubble .meta {
+    font-size: 11px; color: var(--ink-4); margin-top: 4px;
+  }
+  .ctx-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 2px 7px 2px 5px;
+    font-size: 11.5px; color: var(--ink-2);
+    margin: 0 2px;
+    vertical-align: 1px;
+  }
+  .ctx-chip .badge {
+    width: 14px; height: 14px; border-radius: 3px;
+    background: var(--ink); color: #fff;
+    display: grid; place-items: center; font-size: 9px; font-weight: 600;
+  }
+  .ctx-chip .badge.prd { background: var(--accent); }
+  .ctx-chip .badge.proto { background: var(--ai); }
+  .ctx-chip .badge.elem { background: var(--ok); }
+
+  /* AI 行动卡 */
+  .ai-card {
+    margin-top: 6px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .ai-card-h {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px;
+    background: linear-gradient(180deg, #fbfaff 0%, var(--surface) 100%);
+  }
+  .ai-card-h .lbl { color: var(--ink-3); }
+  .ai-card-h strong { color: var(--ink); font-weight: 500; }
+  .ai-card-h .right { margin-left: auto; color: var(--ink-4); font-family: var(--font-mono); font-size: 11px; }
+  .ai-card-body { padding: 10px 12px; font-size: 12.5px; color: var(--ink-2); }
+  .ai-card-body ul { margin: 0; padding-left: 18px; }
+  .ai-card-body ul li { margin: 2px 0; }
+  .ai-card-actions {
+    display: flex; gap: 6px;
+    padding: 8px 12px;
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .ai-card-actions button {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 5px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-2);
+  }
+  .ai-card-actions button.primary {
+    background: var(--ink); color: #fff; border-color: var(--ink);
+  }
+
+  /* AI 输入 */
+  .ws-ai-input {
+    padding: 10px 12px;
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .ai-ctx-row {
+    display: flex; flex-wrap: wrap; gap: 4px;
+    margin-bottom: 8px;
+  }
+  .ai-textbox {
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: 9px 10px 6px;
+  }
+  .ai-textbox .placeholder {
+    font-size: 12.5px; color: var(--ink-3);
+    min-height: 36px;
+  }
+  .ai-textbox-bar {
+    display: flex; align-items: center; gap: 4px;
+    margin-top: 6px;
+  }
+  .ai-icon-btn {
+    width: 24px; height: 24px;
+    border-radius: 4px;
+    background: transparent; border: none;
+    color: var(--ink-3);
+    display: grid; place-items: center;
+  }
+  .ai-icon-btn:hover { background: var(--bg); color: var(--ink); }
+  .ai-send {
+    margin-left: auto;
+    background: var(--ink); color: #fff;
+    border: none;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+  }
+
+  /* ============ 主区域 ============ */
+  .ws-main {
+    display: flex; flex-direction: column;
+    min-width: 0; min-height: 100%;
+    background: var(--surface);
+  }
+  .ws-topbar {
+    height: 44px;
+    border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 16px;
+    background: var(--surface);
+  }
+  .crumb {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12.5px; color: var(--ink-3);
+  }
+  .crumb b { color: var(--ink); font-weight: 500; }
+  .crumb .sep { color: var(--ink-4); }
+  .ws-topbar .right { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+  .ws-topbar .seg {
+    display: inline-flex; align-items: center;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    padding: 2px;
+  }
+  .ws-topbar .seg button {
+    background: transparent; border: none;
+    font-size: 12px; padding: 3px 10px;
+    color: var(--ink-3); border-radius: 4px;
+  }
+  .ws-topbar .seg button.on { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-1); }
+  .btn {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 12.5px;
+    padding: 5px 12px;
+    border-radius: var(--r-sm);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { background: var(--bg-2); }
+  .btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .btn.primary:hover { background: #000; }
+  .btn.accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.ghost { border-color: transparent; }
+  .avatar-stack { display: inline-flex; }
+  .avatar-stack .a {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 2px solid var(--surface);
+    margin-left: -6px;
+    display: grid; place-items: center;
+    font-size: 10px; color: #fff; font-weight: 600;
+  }
+  .avatar-stack .a:first-child { margin-left: 0; }
+
+  /* 状态徽章 */
+  .badge-state {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 500;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .badge-state::before {
+    content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor;
+  }
+  .st-draft { background: var(--bg-2); color: var(--ink-3); }
+  .st-gen { background: var(--ai-soft); color: var(--ai); }
+  .st-pending { background: var(--warn-soft); color: var(--warn); }
+  .st-review { background: #e8eaff; color: #3949ab; }
+  .st-reviewed { background: #e0f2fe; color: #0369a1; }
+  .st-tofix { background: var(--accent-soft); color: var(--accent-ink); }
+  .st-final { background: var(--ok-soft); color: var(--ok); }
+  .st-archived { background: #ececea; color: #888; }
+
+  /* ============ 通用 ============ */
+  .empty-art {
+    border: 1px dashed var(--line-2);
+    background: var(--bg-2);
+    border-radius: var(--r-md);
+    padding: 20px;
+    color: var(--ink-4);
+    font-size: 12.5px;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center;
+  }
+  .grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(20,20,18,0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(20,20,18,0.04) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+
+  /* 注释/标签条 */
+  .annotate {
+    position: absolute;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-3);
+    background: rgba(255,255,255,0.92);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 2px 6px;
+    pointer-events: none;
+    z-index: 4;
+  }
+  .annotate.accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .annotate.ai { background: var(--ai); color: #fff; border-color: var(--ai); }
+
+  /* 选中态高亮（原型元素 / 文本） */
+  .sel-ring {
+    outline: 1.5px solid var(--ai);
+    outline-offset: 2px;
+    border-radius: 4px;
+    position: relative;
+  }
+  .sel-ring::after {
+    content: "✦ 已选中";
+    position: absolute;
+    top: -22px; left: 0;
+    background: var(--ai); color: #fff;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    white-space: nowrap;
+  }
+
+  /* footer */
+  .doc-footer {
+    max-width: 1240px; margin: 0 auto;
+    padding: 60px 32px 100px;
+    border-top: 1px solid var(--line);
+    color: var(--ink-4);
+    font-size: 12px;
+    display: flex; justify-content: space-between;
+  }
+  .doc-footer span { font-family: var(--font-mono); }
+
+  /* 屏幕标签 */
+  .screen-label {
+    display: flex; align-items: baseline; gap: 12px;
+    margin-bottom: 14px;
+  }
+  .screen-label .n {
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--ink-4);
+  }
+  .screen-label .t {
+    font-size: 13px; font-weight: 500; color: var(--ink);
+  }
+  .screen-label .d {
+    font-size: 12.5px; color: var(--ink-3);
+  }
+
+  /* 两栏布局（卡片对比） */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+  /* 文字片段选中演示样式 */
+  .prd-prose { font-family: var(--font-serif); color: var(--ink); }
+  .prd-prose h2 {
+    font-family: var(--font-sans);
+    font-size: 13px; letter-spacing: 0.04em;
+    color: var(--ink-4); text-transform: uppercase;
+    margin: 28px 0 8px; font-weight: 500;
+  }
+  .prd-prose h3 {
+    font-family: var(--font-serif);
+    font-size: 24px; line-height: 1.25;
+    margin: 12px 0 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .prd-prose p { font-size: 15px; line-height: 1.7; margin: 8px 0; }
+  .prd-prose ul { padding-left: 22px; margin: 8px 0; }
+  .prd-prose ul li { font-size: 15px; line-height: 1.7; margin: 2px 0; }
+  .prd-prose .anchor {
+    background: var(--accent-soft);
+    border-radius: 3px; padding: 0 3px;
+    cursor: pointer;
+  }
+  .prd-prose .selected {
+    background: rgba(91,61,245,0.13);
+    box-shadow: 0 0 0 1px rgba(91,61,245,0.35);
+    border-radius: 3px; padding: 0 2px;
+  }
+  .prd-prose .linked {
+    border-bottom: 1.5px dashed var(--accent);
+    cursor: pointer;
+  }
+  .prd-prose .linked::after {
+    content: " ↗";
+    font-family: var(--font-sans);
+    color: var(--accent);
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ====================================================== -->
+<!-- 顶部介绍                                                  -->
+<!-- ====================================================== -->
+<header class="doc-header" data-screen-label="00 封面">
+  <div class="doc-eyebrow">低保真原型 · v0.1 · 2026 Q2</div>
+  <h1 class="doc-title">面向产品经理的 <em>AI 工作台</em><br />把想法变成 PRD 与原型，一次到位。</h1>
+  <p class="doc-sub">
+    一个网页端协作平台。产品经理在这里写 PRD、生成原型、与 AI 多轮对话；选中段落或选中按钮，就能让 AI 围绕「这一处」继续讨论。PRD 与原型双向关联，任何一边的改动都会被另一边感知到。
+  </p>
+  <dl class="doc-meta">
+    <div><dt>覆盖屏幕</dt><dd><strong>9 个</strong> 核心界面</dd></div>
+    <div><dt>主交互</dt><dd>左侧 AI · 右侧产物 · 选中即对话</dd></div>
+    <div><dt>视觉系统</dt><dd>克制专业 · 单一强调色</dd></div>
+    <div><dt>状态</dt><dd><span class="badge-state st-pending">待评审</span></dd></div>
+  </dl>
+</header>
+
+<!-- ====================================================== -->
+<!-- 1. 工作台主界面 (AI + PRD 双栏)                              -->
+<!-- ====================================================== -->
+<section class="section" data-screen-label="01 主界面">
+  <div class="sec-head">
+    <div>
+      <div class="sec-num">01 / 主界面</div>
+      <h2 class="sec-title">AI 对话 + PRD 双栏编辑器</h2>
+    </div>
+    <div class="sec-tags">
+      <span class="tag accent">P0</span>
+      <span class="tag">主屏</span>
+      <span class="tag ai">AI 多轮</span>
+    </div>
+  </div>
+  <p class="sec-desc">
+    左侧 AI 始终在场，右侧是 PRD 编辑区。AI 不是一个临时弹出的小框，而是工作的另一半——所有上下文（当前文档、选中段落、关联原型）都自动喂给它。
+  </p>
+
+  <div class="screen">
+    <div class="chrome">
+      <div class="chrome-dots"><i></i><i></i><i></i></div>
+      <div class="chrome-tabs">
+        <span class="chrome-tab"><span class="dot"></span>会员积分系统 · PRD</span>
+        <span class="chrome-tab muted">原型 · 积分兑换页</span>
+      </div>
+      <div class="chrome-url">workbench.app/p/loyalty/prd/v3</div>
+    </div>
+
+    <div class="ws">
+      <!-- 左侧 AI 侧栏 -->
+      <aside class="ws-left">
+        <div class="ws-brand">
+          <div class="brand-mark">禾</div>
+          <span>工作台</span>
+          <span class="proj">会员积分</span>
+        </div>
+
+        <nav class="ws-nav">
+          <div class="ws-nav-h">项目</div>
+          <a href="#"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h12v9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4z"/><path d="M2 4l1.5-2h4l1 1.5h6"/></svg>项目空间</a>
+          <a href="#" class="active"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 2h7l3 3v9H3z"/><path d="M5 7h6M5 10h6M5 4h3"/></svg>PRD 文档<span class="count">7</span></a>
+          <a href="#"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="9" rx="1"/><path d="M2 6h12M5 9h2"/></svg>原型图<span class="count">14</span></a>
+          <a href="#"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8a5 5 0 0 1 10 0M5 8h6M8 5v6"/></svg>关联视图</a>
+          <a href="#"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 4v4l2.5 1.5"/></svg>版本历史<span class="count">28</span></a>
+          <a href="#"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4h10v8l-3-2H3z"/></svg>评审与评论<span class="count">5</span></a>
+        </nav>
+
+        <!-- AI 区 -->
+        <div class="ws-ai">
+          <div class="ws-ai-h">
+            <span class="pill">AI · Haiku 4.5</span>
+            <div class="actions">
+              <button title="新建会话"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 3v10M3 8h10"/></svg></button>
+              <button title="历史"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 1"/></svg></button>
+            </div>
+          </div>
+
+          <div class="ws-ai-stream">
+            <div class="msg-row">
+              <div class="avatar user">我</div>
+              <div class="msg-bubble">
+                帮我把<span class="ctx-chip"><span class="badge prd">P</span>2.1 积分获取规则</span>这一节扩写得更专业，并补充<strong>边界条件</strong>和验收标准。
+                <div class="meta">14:02 · 包含 1 处文档锚点</div>
+              </div>
+            </div>
+
+            <div class="msg-row">
+              <div class="avatar ai"></div>
+              <div class="msg-bubble">
+                好的。我已经基于 <strong>2.1 积分获取规则</strong> 重写为 5 条原子规则，并补充了「跨日订单归属」「退款回收」两类边界条件。是否替换原文？
+
+                <div class="ai-card">
+                  <div class="ai-card-h">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--ai)"><path d="M3 2h7l3 3v9H3z"/><path d="M5 8h6M5 10h6"/></svg>
+                    <span class="lbl">建议替换</span>
+                    <strong>2.1 积分获取规则</strong>
+                    <span class="right">+12 -4</span>
+                  </div>
+                  <div class="ai-card-body">
+                    <ul>
+                      <li>R1 · 实付订单按 1 元 = 1 分发放，含运费不计</li>
+                      <li>R2 · 退款触发 T+1 回收，已兑换不冲销</li>
+                      <li>R3 · 跨日订单归属下单日，与发货日解耦</li>
+                      <li>R4 · 单笔上限 5000 分，超出走人工审批</li>
+                      <li>R5 · 异常：账户冻结期不发放，解冻后补发</li>
+                    </ul>
+                  </div>
+                  <div class="ai-card-actions">
+                    <button class="primary">替换原文</button>
+                    <button>插入到光标处</button>
+                    <button>查看 diff</button>
+                  </div>
+                </div>
+                <div class="meta">14:02 · 引用：积分系统设计规范 v2</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ws-ai-input">
+            <div class="ai-ctx-row">
+              <span class="ctx-chip"><span class="badge prd">P</span>当前 PRD · v3</span>
+              <span class="ctx-chip"><span class="badge proto">原</span>积分兑换页</span>
+            </div>
+            <div class="ai-textbox">
+              <div class="placeholder">基于上下文继续提问，或输入 / 调出指令…</div>
+              <div class="ai-textbox-bar">
+                <button class="ai-icon-btn" title="附加文档"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 5l-5 5a2 2 0 1 0 3 3l6-6a3.5 3.5 0 0 0-5-5l-6 6a5 5 0 0 0 7 7l4-4"/></svg></button>
+                <button class="ai-icon-btn" title="选择上下文"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8h12M2 4h12M2 12h8"/></svg></button>
+                <button class="ai-icon-btn" title="生成原型"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="9" rx="1"/><path d="M2 6h12"/></svg></button>
+                <button class="ai-send" title="发送">
+                  <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 13V3M4 7l4-4 4 4"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 主区 -->
+      <main class="ws-main">
+        <div class="ws-topbar">
+          <div class="crumb">
+            <span>会员积分</span><span class="sep">/</span>
+            <span>PRD</span><span class="sep">/</span>
+            <b>会员积分系统设计</b>
+          </div>
+          <span class="badge-state st-review" style="margin-left: 12px;">待评审</span>
+          <span class="tag" style="font-family: var(--font-mono);">v3 · 草稿</span>
+          <div class="right">
+            <div class="seg">
+              <button class="on">PRD</button>
+              <button>大纲</button>
+              <button>关联</button>
+            </div>
+            <div class="avatar-stack">
+              <div class="a" style="background:#d54a17">林</div>
+              <div class="a" style="background:#3949ab">陈</div>
+              <div class="a" style="background:#0369a1">王</div>
+            </div>
+            <button class="btn"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4h10v8l-3-2H3z"/></svg>5</button>
+            <button class="btn primary">提交评审</button>
+          </div>
+        </div>
+
+        <div style="padding: 36px 64px; max-width: 760px; margin: 0 auto; width: 100%;">
+          <div class="prd-prose">
+            <div style="color:var(--ink-4); font-size:12px; font-family:var(--font-mono); margin-bottom:6px;">PRD-LOY-2026-003</div>
+            <h3 style="font-size:32px; line-height:1.15; margin:4px 0 16px;">会员积分系统设计</h3>
+            <p style="color:var(--ink-3); font-size:14px; margin-bottom:24px;">
+              负责人 林禾  ·  迭代周期 2 周  ·  目标用户 已注册会员
+            </p>
+
+            <h2>1 · 背景与目标</h2>
+            <p>
+              当前会员体系仅有等级，没有可消费的积分资产。目标是建立一套<span class="anchor">闭环的积分获取与兑换机制</span>，让用户产生持续回访的动机。本期上线获取、兑换、查询三大模块。
+            </p>
+
+            <h2>2 · 功能需求</h2>
+            <h3 style="font-size:20px;">2.1 积分获取规则</h3>
+            <p>
+              <span class="selected">用户在完成订单后，按订单实付金额获得积分，1 元等于 1 分；积分实时到账，订单退款时积分将按比例回收。</span>
+            </p>
+            <p style="color:var(--ink-3); font-size:13px; font-family:var(--font-sans); display: flex; gap: 10px; margin-top: -2px; align-items: center;">
+              <span style="color: var(--ai); font-size: 12px;">✦ AI · 已选中 38 字</span>
+              <span style="color: var(--ink-4);">·</span>
+              <button class="btn ghost" style="padding: 2px 8px; font-size: 12px;">改写</button>
+              <button class="btn ghost" style="padding: 2px 8px; font-size: 12px;">扩写</button>
+              <button class="btn ghost" style="padding: 2px 8px; font-size: 12px;">补充边界</button>
+              <button class="btn ghost" style="padding: 2px 8px; font-size: 12px;">生成原型</button>
+            </p>
+
+            <h3 style="font-size:20px;">2.2 积分兑换流程</h3>
+            <p>
+              用户在<span class="linked">积分兑换页</span>选择心仪商品，提交兑换申请，进入待审核状态；运营审核通过后，由仓储发货，用户在物流页查看进度。
+            </p>
+            <ul>
+              <li>每日单账号兑换上限 3 单</li>
+              <li>积分不足时禁止提交，禁用<span class="linked">「确认兑换」按钮</span></li>
+              <li>异常：兑换失败时积分原路退回</li>
+            </ul>
+
+            <h2>3 · 异常场景</h2>
+            <p style="color: var(--ink-4); font-style: italic;">（AI 正在补全此节…）</p>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <p style="margin-top: 14px; font-size: 12.5px; color: var(--ink-3); text-wrap: pretty;">
+    <strong style="color:var(--ink)">关键设计点 ·</strong>
+    选中文字时，文字下方<em>就地</em>出现 AI 快捷动作，不打断阅读节奏；同时左侧 AI 侧栏自动把这段文字加入上下文芯片栏，用户可以继续多轮深聊。
+    带下划虚线的<span class="linked">链接</span>是与原型图的双向锚点。
+  </p>
+</section>
+
+<!-- ====================================================== -->
+<!-- 2. AI 会话生成 PRD（空白起点）                              -->
+<!-- ====================================================== -->
+<section class="section" data-screen-label="02 AI 会话生成 PRD">
+  <div class="sec-head">
+    <div>
+      <div class="sec-num">02 / 起点</div>
+      <h2 class="sec-title">从一句话开始，AI 生成 PRD</h2>
+    </div>
+    <div class="sec-tags">
+      <span class="tag accent">P0</span>
+      <span class="tag ai">从想法生成</span>
+    </div>
+  </div>
+  <p class="sec-desc">
+    新建文档时不直接给一个空白页。我们给一个对话窗，配 6 张「写在卡片上」的常见起点，降低空白页焦虑。AI 边问边生成大纲，用户随时介入。
+  </p>
+
+  <div class="screen">
+    <div class="chrome">
+      <div class="chrome-dots"><i></i><i></i><i></i></div>
+      <div class="chrome-tabs"><span class="chrome-tab"><span class="dot"></span>新建 PRD</span></div>
+      <div class="chrome-url">workbench.app/p/loyalty/prd/new</div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; min-height: 640px;">
+      <!-- 左：AI 对话进度 -->
+      <div style="border-right: 1px solid var(--line); padding: 32px 40px; display: flex; flex-direction: column; gap: 18px; background: var(--bg);">
+        <div style="display:flex; gap:10px; align-items:center;">
+          <div class="brand-mark" style="width:28px;height:28px;border-radius:8px;font-size:15px;">禾</div>
+          <div>
+            <div style="font-size:13px; font-weight:500;">AI 产品经理 · 张三</div>
+            <div style="font-size:12px; color:var(--ink-4);">协助你把想法整理成 PRD</div>
+          </div>
+        </div>
+
+        <div class="msg-row">
+          <div class="avatar ai"></div>
+          <div class="msg-bubble">
+            想做点什么？可以说一两句业务背景，也可以丢给我一段聊天记录或会议纪要。
+          </div>
+        </div>
+
+        <div class="msg-row">
+          <div class="avatar user">我</div>
+          <div class="msg-bubble" style="background: var(--surface); border:1px solid var(--line); padding: 10px 12px; border-radius: var(--r-md);">
+            想做一个会员积分系统。复购率最近从 22% 掉到 15%，需要给老用户一点回头的理由。预算不大，2 周上线 v1。
+          </div>
+        </div>
+
+        <div class="msg-row">
+          <div class="avatar ai"></div>
+          <div class="msg-bubble">
+            收到。我整理出 3 个关键问题先和你对齐——<br>
+            <div class="ai-card" style="margin-top:8px;">
+              <div class="ai-card-h"><span class="lbl">需要确认</span> <strong>3 个关键问题</strong></div>
+              <div class="ai-card-body">
+                <ol style="margin:0; padding-left:18px;">
+                  <li>积分获取：仅订单消费，还是含签到、评价等行为？</li>
+                  <li>兑换品类：实物、券、还是会员特权？</li>
+                  <li>有效期：永久 / 自然年清零 / 滚动 12 个月？</li>
+                </ol>
+              </div>
+              <div class="ai-card-actions">
+                <button>逐个回答</button>
+                <button class="primary">让 AI 先按经验默认值生成</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="msg-row" style="opacity: 0.6;">
+          <div class="avatar ai"></div>
+          <div class="msg-bubble" style="font-style: italic; color: var(--ink-4);">正在生成 PRD 大纲…</div>
+        </div>
+
+        <div style="margin-top: auto;">
+          <div class="ai-textbox">
+            <div class="placeholder">回答 AI 的问题，或继续描述…</div>
+            <div class="ai-textbox-bar">
+              <button class="ai-icon-btn"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 5l-5 5a2 2 0 1 0 3 3l6-6a3.5 3.5 0 0 0-5-5"/></svg></button>
+              <span style="font-size:11px;color:var(--ink-4);margin-left:auto;">⌘↵ 发送</span>
+              <button class="ai-send"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 13V3M4 7l4-4 4 4"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右：起点卡片 + 实时大纲预览 -->
+      <div style="padding: 32px 40px;">
+        <div style="font-size:12px; letter-spacing:0.06em; color:var(--ink-4); text-transform:uppercase; margin-bottom:12px;">实时大纲预览 · AI 边聊边写</div>
+        <div style="border:1px solid var(--line); border-radius:var(--r-md); padding: 22px 28px; background: var(--surface);">
+          <div style="font-family:var(--font-mono); font-size:11px; color:var(--ink-4); margin-bottom:6px;">PRD-LOY-2026-003 · 草稿</div>
+          <div style="font-family:var(--font-serif); font-size:24px; font-weight:600; line-height:1.2; margin-bottom: 18px;">会员积分系统设计</div>
+          <div style="font-size:13px; line-height: 2;">
+            <div><span style="color:var(--ink-4); font-family:var(--font-mono); font-size:11px;">1 ·</span> 背景与目标 <span style="color:var(--ok); font-size:11px;">✓ 已生成</span></div>
+            <div><span style="color:var(--ink-4); font-family:var(--font-mono); font-size:11px;">2 ·</span> 功能需求 <span style="color:var(--ok); font-size:11px;">✓ 已生成</span></div>
+            <div style="padding-left:20px; color:var(--ink-3);">
+              <div>2.1 积分获取规则</div>
+              <div>2.2 积分兑换流程</div>
+              <div>2.3 积分查询页</div>
+            </div>
+            <div><span style="color:var(--ink-4); font-family:var(--font-mono); font-size:11px;">3 ·</span> 异常场景 <span style="color:var(--ai); font-size:11px;">✦ 生成中…</span></div>
+            <div style="opacity: 0.4;"><span style="color:var(--ink-4); font-family:var(--font-mono); font-size:11px;">4 ·</span> 验收标准</div>
+            <div style="opacity: 0.4;"><span style="color:var(--ink-4); font-family:var(--font-mono); font-size:11px;">5 ·</span> 数据指标</div>
+          </div>
+
+          <div style="margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; gap: 8px;">
+            <button class="btn primary">打开编辑器</button>
+            <button class="btn">同时生成原型</button>
+            <button class="btn ghost">取消并回首页</button>
+          </div>
+        </div>
+
+        <div style="font-size:12px; letter-spacing:0.06em; color:var(--ink-4); text-transform:uppercase; margin: 28px 0 12px;">或从模板开始</div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+          <div class="empty-art" style="height: 64px; flex-direction:column; gap: 2px; padding: 10px;"><b style="color:var(--ink); font-size:13px;">空白文档</b><span>从零开始</span></div>
+          <div class="empty-art" style="height: 64px; flex-direction:column; gap: 2px; padding: 10px;"><b style="color:var(--ink); font-size:13px;">从聊天记录</b><span>粘贴对话，AI 抽取需求</span></div>
+          <div class="empty-art" style="height: 64px; flex-direction:column; gap: 2px; padding: 10px;"><b style="color:var(--ink); font-size:13px;">会议纪要</b><span>录音 / 文本</span></div>
+          <div class="empty-art" style="height: 64px; flex-direction:column; gap: 2px; padding: 10px;"><b style="color:var(--ink); font-size:13px;">仿写已有 PRD</b><span>引用项目里的范例</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================== -->
+<!-- 3. 项目空间首页                                            -->
+<!-- ====================================================== -->
+<section class="section" data-screen-label="03 项目空间">
+  <div class="sec-head">
+    <div>
+      <div class="sec-num">03 / 项目空间</div>
+      <h2 class="sec-title">所有产物，按项目归口</h2>
+    </div>
+    <div class="sec-tags">
+      <span class="tag">P0</span>
+      <span class="tag">导航</span>
+    </div>
+  </div>
+  <p class="sec-desc">每个产品项目一个独立空间。PRD、原型、AI 会话、版本、评审都收在一起；首页强调「我现在该看什么」，而不是无限的列表。</p>
+
+  <div class="screen">
+    <div class="chrome">
+      <div class="chrome-dots"><i></i><i></i><i></i></div>
+      <div class="chrome-tabs"><span class="chrome-tab"><span class="dot"></span>会员积分 · 项目空间</span></div>
+      <div class="chrome-url">workbench.app/p/loyalty</div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 240px 1fr; min-height: 640px;">
+      <aside class="ws-left" style="grid-column: 1;">
+        <div class="ws-brand">
+          <div class="brand-mark">禾</div>工作台
+        </div>
+        <nav class="ws-nav">
+          <div class="ws-nav-h">我的项目</div>
+          <a href="#" class="active"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2"/></svg>会员积分</a>
+          <a href="#"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="12" height="12" rx="2"/></svg>商家工作台 v2</a>
+          <a href="#"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8l6-6 6 6-6 6z"/></svg>风控规则中心</a>
+          <a href="#"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4h10v8H3z"/><path d="M3 7h10"/></svg>客服 Inbox 重构</a>
+          <div class="ws-nav-h" style="margin-top:8px;">最近</div>
+          <a href="#" style="color:var(--ink-3);"><span class="ico"></span>2.1 积分获取规则</a>
+          <a href="#" style="color:var(--ink-3);"><span class="ico"></span>积分兑换页 · v4</a>
+          <a href="#" style="color:var(--ink-3);"><span class="ico"></span>异常场景补充</a>
+        </nav>
+      </aside>
+
+      <main style="padding: 28px 40px;">
+        <!-- 项目头 -->
+        <div style="display:flex; align-items:flex-end; gap:16px; margin-bottom: 20px;">
+          <div style="width:56px; height:56px; border-radius:14px; background: linear-gradient(135deg, #d54a17, #f49b6e); display:grid; place-items:center; color:#fff; font-family:var(--font-serif); font-size:28px; font-weight:600;">积</div>
+          <div style="flex:1;">
+            <div style="font-size:12px; color:var(--ink-4); font-family:var(--font-mono);">LOYALTY · 2026 Q2</div>
+            <h2 style="margin: 2px 0 4px; font-family:var(--font-serif); font-size: 28px; font-weight: 600;">会员积分系统</h2>
+            <div style="font-size:13px; color:var(--ink-3);">让老用户有回头的理由 · 林禾、陈一航、王不悔</div>
+          </div>
+          <div class="avatar-stack">
+            <div class="a" style="background:#d54a17">林</div>
+            <div class="a" style="background:#3949ab">陈</div>
+            <div class="a" style="background:#0369a1">王</div>
+            <div class="a" style="background:var(--bg-2); color:var(--ink-3); border:1px dashed var(--line);">+</div>
+          </div>
+          <button class="btn primary"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v10M3 8h10"/></svg>新建</button>
+        </div>
+
+        <!-- 主信息卡: AI 摘要 + 进度 -->
+        <div style="display:grid; grid-template-columns: 1.4fr 1fr; gap: 18px; margin-bottom: 24px;">
+          <div style="border:1px solid var(--line); border-radius: var(--r-md); padding: 18px 20px; background: linear-gradient(180deg, #fbfaff 0%, var(--surface) 100%);">
+            <div style="display:flex; align-items:center; gap: 8px; margin-bottom: 10px;">
+              <span style="display:inline-flex; align-items:center; gap:5px; background: var(--ai-soft); color: var(--ai); padding:2px 8px; border-radius:4px; font-size:11px; font-weight:500;"><span style="color:var(--ai)">✦</span> AI 项目简报</span>
+              <span style="font-size:11px; color:var(--ink-4); font-family:var(--font-mono);">每日 09:00 自动更新</span>
+            </div>
+            <p style="font-size:14px; line-height:1.65; color:var(--ink); margin: 0 0 10px;">
+              本项目共 <strong>7 篇 PRD、14 张原型</strong>。<strong>积分兑换流程</strong> 是当前热点，过去 3 天有 12 次 AI 修改建议、5 条评论；<strong>异常场景章节缺失</strong>，AI 已生成草稿等待你确认。
+            </p>
+            <div style="display:flex; gap: 6px; flex-wrap: wrap;">
+              <button class="btn"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4h10v8l-3-2H3z"/></svg>看 5 条评论</button>
+              <button class="btn"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8h12M9 4l4 4-4 4"/></svg>处理 AI 草稿（3）</button>
+              <button class="btn ghost">完整周报 →</button>
+            </div>
+          </div>
+
+          <div style="border:1px solid var(--line); border-radius: var(--r-md); padding: 18px 20px;">
+            <div style="font-size:11px; color:var(--ink-4); letter-spacing:0.06em; text-transform: uppercase; margin-bottom: 10px;">迭代进度 · Sprint 7</div>
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+              <div style="font-size:32px; font-family:var(--font-serif); font-weight:600;">68<span style="font-size:14px; color:var(--ink-3); font-family:var(--font-sans); font-weight:400;">%</span></div>
+              <div style="flex:1;">
+                <div style="height: 6px; background: var(--bg-2); border-radius: 3px; overflow:hidden;">
+                  <div style="width: 68%; height: 100%; background: var(--ink);"></div>
+                </div>
+                <div style="font-size:11px; color:var(--ink-3); margin-top:4px;">距离评审还有 4 天</div>
+              </div>
+            </div>
+            <div style="font-size:12px; color:var(--ink-3); display:flex; justify-content:space-between;">
+              <span>已定稿 <strong style="color:var(--ink)">5</strong></span>
+              <span>评审中 <strong style="color:var(--ink)">2</strong></span>
+              <span>待修改 <strong style="color:var(--ink)">3</strong></span>
+              <span>未开始 <strong style="color:var(--ink)">4</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 最近文档 -->
+        <div style="display:flex; align-items:baseline; gap:12px; margin-bottom: 10px;">
+          <h3 style="margin:0; font-family:var(--font-serif); font-size:18px;">最近</h3>
+          <span style="font-size:12px; color:var(--ink-4);">PRD · 原型 · 评审</span>
+          <span style="margin-left:auto; font-size:12px; color: var(--accent); cursor:pointer;">查看全部 →</span>
+        </div>
+        <div style="border:1px solid var(--line); border-radius: var(--r-md); overflow: hidden;">
+          <div style="display:grid; grid-template-columns: 28px 1fr 100px 90px 90px 110px 30px; padding: 8px 14px; background: var(--bg-2); font-size:11px; color:var(--ink-4); letter-spacing:0.04em; text-transform: uppercase; border-bottom:1px solid var(--line);">
+            <span></span><span>名称</span><span>类型</span><span>状态</span><span>版本</span><span>更新</span><span></span>
+          </div>
+          <div class="row-list" style="font-size:13px;">
+            <div class="ws-row" style="display:grid; grid-template-columns: 28px 1fr 100px 90px 90px 110px 30px; padding: 10px 14px; align-items:center; border-bottom: 1px solid var(--line);">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="var(--accent)" stroke-width="1.5"><path d="M3 2h7l3 3v9H3z"/><path d="M5 7h6M5 10h4"/></svg>
+              <span><strong>会员积分系统设计</strong> <span style="color:var(--ink-4);">· 主 PRD</span></span>
+              <span style="color:var(--ink-3);">PRD</span>
+              <span><span class="badge-state st-review">待评审</span></span>
+              <span style="font-family:var(--font-mono); color:var(--ink-3);">v3</span>
+              <span style="color:var(--ink-3);">14:02 · 林</span>
+              <span style="color:var(--ink-4);">⋯</span>
+            </div>
+            <div class="ws-row" style="display:grid; grid-template-columns: 28px 1fr 100px 90px 90px 110px 30px; padding: 10px 14px; align-items:center; border-bottom: 1px solid var(--line);">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="var(--ai)" stroke-width="1.5"><rect x="2" y="3" width="12" height="9" rx="1"/><path d="M2 6h12M5 9h2"/></svg>
+              <span><strong>积分兑换页</strong> <span style="color:var(--ink-4);">· Web · 已关联 PRD §2.2</span></span>
+              <span style="color:var(--ink-3);">原型</span>
+              <span><span class="badge-state st-tofix">待修改</span></span>
+              <span style="font-family:var(--font-mono); color:var(--ink-3);">v4</span>
+              <span style="color:var(--ink-3);">11:38 · 陈</span>
+              <span style="color:var(--ink-4);">⋯</span>
+            </div>
+            <div class="ws-row" style="display:grid; grid-template-columns: 28px 1fr 100px 90px 90px 110px 30px; padding: 10px 14px; align-items:center; border-bottom: 1px solid var(--line);">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="var(--ai)" stroke-width="1.5"><rect x="2" y="3" width="12" height="9" rx="1"/><path d="M2 6h12"/></svg>
+              <span><strong>积分查询页</strong> <span style="color:var(--ink-4);">· 移动端</span></span>
+              <span style="color:var(--ink-3);">原型</span>
+              <span><span class="badge-state st-final">已定稿</span></span>
+              <span style="font-family:var(--font-mono); color:var(--ink-3);">v2</span>
+              <span style="color:var(--ink-3);">昨天 · 王</span>
+              <span style="color:var(--ink-4);">⋯</span>
+            </div>
+            <div class="ws-row" style="display:grid; grid-template-columns: 28px 1fr 100px 90px 90px 110px 30px; padding: 10px 14px; align-items:center; border-bottom: 1px solid var(--line);">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="var(--accent)" stroke-width="1.5"><path d="M3 2h7l3 3v9H3z"/></svg>
+              <span><strong>异常场景与回滚策略</strong> <span style="color:var(--ink-4);">· 子文档</span></span>
+              <span style="color:var(--ink-3);">PRD</span>
+              <span><span class="badge-state st-gen">AI 生成中</span></span>
+              <span style="font-family:var(--font-mono); color:var(--ink-3);">v1</span>
+              <span style="color:var(--ink-3);">11:02 · ✦</span>
+              <span style="color:var(--ink-4);">⋯</span>
+            </div>
+            <div class="ws-row" style="display:grid; grid-template-columns: 28px 1fr 100px 90px 90px 110px 30px; padding: 10px 14px; align-items:center;">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="var(--ai)" stroke-width="1.5"><rect x="2" y="3" width="12" height="9" rx="1"/></svg>
+              <span><strong>会员等级页</strong> <span style="color:var(--ink-4);">· 移动端</span></span>
+              <span style="color:var(--ink-3);">原型</span>
+              <span><span class="badge-state st-draft">草稿</span></span>
+              <span style="font-family:var(--font-mono); color:var(--ink-3);">v1</span>
+              <span style="color:var(--ink-3);">3 天前 · 林</span>
+              <span style="color:var(--ink-4);">⋯</span>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================== -->
+<!-- 4. 原型图编辑器 + 选中元素对话                                -->
+<!-- ====================================================== -->
+<section class="section" data-screen-label="04 原型图编辑器">
+  <div class="sec-head">
+    <div>
+      <div class="sec-num">04 / 原型编辑</div>
+      <h2 class="sec-title">选中按钮，AI 就懂你在说哪个</h2>
+    </div>
+    <div class="sec-tags">
+      <span class="tag accent">P0</span>
+      <span class="tag ai">元素级上下文</span>
+    </div>
+  </div>
+  <p class="sec-desc">原型图里点中「确认兑换」按钮，AI 知道这是 §2.2 流程里的关键节点；它能解释、能改样式、能生成 PRD 里对应的校验规则——所有改动都带版本记录。</p>
+
+  <div class="screen">
+    <div class="chrome">
+      <div class="chrome-dots"><i></i><i></i><i></i></div>
+      <div class="chrome-tabs">
+        <span class="chrome-tab muted">PRD</span>
+        <span class="chrome-tab"><span class="dot"></span>原型 · 积分兑换页</span>
+      </div>
+      <div class="chrome-url">workbench.app/p/loyalty/proto/redeem-page</div>
+    </div>
+
+    <div class="ws with-right" style="grid-template-columns: 240px 1fr 320px;">
+      <!-- 左：图层面板 -->
+      <aside class="ws-left">
+        <div class="ws-brand"><div class="brand-mark">禾</div>积分兑换页</div>
+        <div style="padding: 12px 8px;">
+          <div class="ws-nav-h">页面</div>
+          <a class="ws-nav-link active" style="display:flex; gap:8px; padding:5px 8px; border-radius:5px; font-size:12.5px; background: var(--ink); color:#fff;">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="9" rx="1"/></svg>
+            积分兑换页 · 主页
+          </a>
+          <a style="display:flex; gap:8px; padding:5px 8px; border-radius:5px; font-size:12.5px; color:var(--ink-2);">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="9" rx="1"/></svg>
+            兑换确认弹窗
+          </a>
+          <a style="display:flex; gap:8px; padding:5px 8px; border-radius:5px; font-size:12.5px; color:var(--ink-2);">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="9" rx="1"/></svg>
+            兑换成功页
+          </a>
+          <a style="display:flex; gap:8px; padding:5px 8px; border-radius:5px; font-size:12.5px; color: var(--accent-ink); background: var(--accent-soft);">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 1"/></svg>
+            异常态：积分不足
+          </a>
+        </div>
+        <div style="padding: 12px 8px; border-top: 1px solid var(--line); flex: 1;">
+          <div class="ws-nav-h">图层 · 已选中 1</div>
+          <div style="font-family: var(--font-mono); font-size:11.5px; color:var(--ink-3);">
+            <div style="padding:3px 8px;">▾ Frame · 1280×800</div>
+            <div style="padding:3px 8px 3px 22px;">▾ Header</div>
+            <div style="padding:3px 8px 3px 22px;">▾ Hero</div>
+            <div style="padding:3px 8px 3px 22px;">▾ Goods Grid</div>
+            <div style="padding:3px 8px 3px 38px;">Card · 智能音箱</div>
+            <div style="padding:3px 8px 3px 38px; background: var(--ai-soft); color: var(--ai); border-radius: 4px; margin: 2px 4px; font-weight:500;">⌖ Btn · 确认兑换</div>
+            <div style="padding:3px 8px 3px 22px;">▸ Footer</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 中：画布 -->
+      <main class="ws-main grid-bg" style="background-color: var(--bg-2);">
+        <div class="ws-topbar">
+          <div class="crumb"><span>原型</span><span class="sep">/</span><b>积分兑换页</b></div>
+          <span class="badge-state st-tofix" style="margin-left:12px;">待修改</span>
+          <span class="tag" style="font-family:var(--font-mono);">v4 · 草稿</span>
+          <div class="right">
+            <div class="seg">
+              <button class="on">桌面 Web</button>
+              <button>移动</button>
+              <button>线框</button>
+            </div>
+            <button class="btn"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="10" height="10" rx="1"/><path d="M6 6h4v4H6z"/></svg>预览</button>
+            <button class="btn primary">流转评审</button>
+          </div>
+        </div>
+
+        <!-- 画布内容 -->
+        <div style="flex:1; padding: 36px; overflow:hidden; position: relative;">
+          <!-- 模拟原型卡 -->
+          <div style="margin: 0 auto; max-width: 720px; background: var(--surface); border-radius: 10px; box-shadow: var(--shadow-2); overflow:hidden; position: relative;">
+            <!-- 浏览器内 chrome -->
+            <div style="background: #f4f4f2; padding: 8px 12px; display:flex; align-items:center; gap:8px; border-bottom: 1px solid var(--line);">
+              <div style="display:flex; gap:5px;"><i style="width:9px;height:9px;border-radius:50%;background:#fc615d;display:block"></i><i style="width:9px;height:9px;border-radius:50%;background:#fdbc40;display:block"></i><i style="width:9px;height:9px;border-radius:50%;background:#34c84a;display:block"></i></div>
+              <div style="flex:1; background: var(--surface); border:1px solid var(--line); border-radius:5px; padding: 3px 10px; font-family:var(--font-mono); font-size:11px; color:var(--ink-4);">shop.example.com/redeem</div>
+            </div>
+
+            <!-- 顶部导航 -->
+            <div style="padding: 14px 24px; display:flex; align-items:center; gap:18px; border-bottom: 1px solid var(--line);">
+              <div style="font-family:var(--font-serif); font-weight:600; font-size:18px;">禾市</div>
+              <div style="font-size:12px; color:var(--ink-3); display:flex; gap: 14px;">
+                <span>商城</span><span>积分专区</span><span>会员中心</span>
+              </div>
+              <div style="margin-left:auto; display:flex; align-items:center; gap:10px; font-size:12px; color:var(--ink-3);">
+                <span>积分 <strong style="color:var(--accent); font-family:var(--font-mono);">2,480</strong></span>
+                <div style="width:24px;height:24px;border-radius:50%;background:var(--bg-2);"></div>
+              </div>
+            </div>
+
+            <!-- Hero -->
+            <div style="padding: 22px 24px 14px;">
+              <div style="font-family:var(--font-serif); font-size:24px; font-weight:600; line-height:1.2;">用积分兑换好物</div>
+              <div style="font-size:12px; color:var(--ink-3); margin-top:4px;">每月新增 30+ 商品，库存有限</div>
+            </div>
+
+            <!-- 商品 -->
+            <div style="padding: 4px 24px 24px; display:grid; grid-template-columns: repeat(3, 1fr); gap: 12px;">
+              <div style="border:1px solid var(--line); border-radius: 8px; overflow: hidden;">
+                <div style="height:84px; background: linear-gradient(135deg,#e9e5dc,#cfc8b9); position:relative;">
+                  <span style="position:absolute; top:6px; left:6px; background:var(--surface); border:1px solid var(--line); border-radius:3px; padding:1px 5px; font-size:10px; color:var(--ink-3); font-family:var(--font-mono);">缺图</span>
+                </div>
+                <div style="padding:8px 10px;">
+                  <div style="font-size:12px; line-height:1.3;">智能音箱 mini</div>
+                  <div style="display:flex; align-items:baseline; justify-content:space-between; margin-top:4px;">
+                    <span style="font-family:var(--font-mono); font-size:13px; color:var(--accent); font-weight:600;">2,000 分</span>
+                    <span style="font-size:10px; color:var(--ink-4);">库存 12</span>
+                  </div>
+                </div>
+              </div>
+              <div style="border:1px solid var(--line); border-radius: 8px; overflow:hidden;">
+                <div style="height:84px; background: linear-gradient(135deg,#dde6e0,#b5c8bd);"></div>
+                <div style="padding:8px 10px;">
+                  <div style="font-size:12px; line-height:1.3;">无线充电板</div>
+                  <div style="display:flex; align-items:baseline; justify-content:space-between; margin-top:4px;">
+                    <span style="font-family:var(--font-mono); font-size:13px; color:var(--accent); font-weight:600;">1,200 分</span>
+                    <span style="font-size:10px; color:var(--ink-4);">库存 41</span>
+                  </div>
+                </div>
+              </div>
+              <div style="border:2px solid var(--ai); border-radius: 8px; overflow:hidden; box-shadow: 0 0 0 4px var(--ai-soft); position: relative;">
+                <span style="position:absolute; top:-9px; left:8px; background:var(--ai); color:#fff; padding: 1px 6px; border-radius:3px; font-size:10px; font-family:var(--font-mono); font-weight:500; z-index:2;">⌖ 已选中</span>
+                <div style="height:84px; background: linear-gradient(135deg,#e8dcdc,#c89a9a);"></div>
+                <div style="padding:8px 10px;">
+                  <div style="font-size:12px; line-height:1.3;">真无线耳机</div>
+                  <div style="display:flex; align-items:baseline; justify-content:space-between; margin-top:4px; margin-bottom: 6px;">
+                    <span style="font-family:var(--font-mono); font-size:13px; color:var(--accent); font-weight:600;">3,500 分</span>
+                    <span style="font-size:10px; color:var(--ink-4);">库存 3</span>
+                  </div>
+                  <button style="width:100%; background: var(--accent); color: #fff; border:none; padding: 6px 0; border-radius:4px; font-size:11.5px; font-weight: 500;">确认兑换</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 浮动 AI 工具条（指向选中的按钮） -->
+          <div style="position:absolute; right: 80px; top: 240px; width: 230px; background: var(--surface); border:1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--shadow-2); padding: 8px;">
+            <div style="display:flex; align-items:center; gap:6px; padding: 4px 6px; font-size:11px; color: var(--ai); font-weight: 500;">
+              <span>✦ AI · Btn「确认兑换」</span>
+              <span style="margin-left:auto; color:var(--ink-4); font-family:var(--font-mono);">esc</span>
+            </div>
+            <div style="font-size:11.5px; color:var(--ink-3); padding: 4px 6px 8px; border-bottom: 1px solid var(--line);">
+              主按钮 · 关联 PRD §2.2「积分兑换流程」
+            </div>
+            <div style="padding-top: 6px; display: flex; flex-direction: column; gap: 1px;">
+              <button class="ai-quick" style="text-align:left; padding: 5px 8px; background:transparent; border:none; border-radius:5px; font-size:12px; display:flex; align-items:center; gap:8px;">
+                <span style="color:var(--ai); font-family:var(--font-mono); font-size:10px;">↻</span> 改成主按钮样式
+              </button>
+              <button class="ai-quick" style="text-align:left; padding: 5px 8px; background:transparent; border:none; border-radius:5px; font-size:12px; display:flex; align-items:center; gap:8px;">
+                <span style="color:var(--ai); font-family:var(--font-mono); font-size:10px;">+</span> 加二次确认弹窗
+              </button>
+              <button class="ai-quick" style="text-align:left; padding: 5px 8px; background:transparent; border:none; border-radius:5px; font-size:12px; display:flex; align-items:center; gap:8px;">
+                <span style="color:var(--ai); font-family:var(--font-mono); font-size:10px;">?</span> 应该有哪些校验？
+              </button>
+              <button class="ai-quick" style="text-align:left; padding: 5px 8px; background:transparent; border:none; border-radius:5px; font-size:12px; display:flex; align-items:center; gap:8px;">
+                <span style="color:var(--ai); font-family:var(--font-mono); font-size:10px;">↑</span> 同步到 PRD 校验规则
+              </button>
+              <div style="border-top: 1px solid var(--line); margin: 4px 0;"></div>
+              <div style="font-size:11px; color: var(--ink-4); padding: 4px 6px 0;">或继续与 AI 多轮 →</div>
+            </div>
+          </div>
+
+          <!-- 关联标线（虚线） -->
+          <svg style="position:absolute; right: 0; top: 270px; width: 80px; height: 30px; pointer-events:none;">
+            <line x1="0" y1="15" x2="80" y2="15" stroke="var(--ai)" stroke-width="1" stroke-dasharray="3 3"/>
+            <circle cx="80" cy="15" r="3" fill="var(--ai)"/>
+          </svg>
+        </div>
+      </main>
+
+      <!-- 右：属性 + AI 上下文 -->
+      <aside style="background: var(--surface); border-left: 1px solid var(--line); display:flex; flex-direction:column;">
+        <div style="padding:10px 14px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:6px;">
+          <span style="display:inline-flex; align-items:center; gap:5px; background: var(--ai-soft); color: var(--ai); padding:2px 8px; border-radius:4px; font-size:11px; font-weight:500;"><span>✦</span> 元素 AI</span>
+          <span style="font-size:11px; color:var(--ink-4); margin-left:auto;">Btn / Primary</span>
+        </div>
+
+        <!-- 属性 -->
+        <div style="padding: 12px 14px; border-bottom: 1px solid var(--line); font-size:12px;">
+          <div style="display:flex; justify-content:space-between; padding: 4px 0; color:var(--ink-3);"><span>类型</span><span style="color:var(--ink); font-family:var(--font-mono);">Button · Primary</span></div>
+          <div style="display:flex; justify-content:space-between; padding: 4px 0; color:var(--ink-3);"><span>位置</span><span style="color:var(--ink); font-family:var(--font-mono);">Goods Grid › Card #3</span></div>
+          <div style="display:flex; justify-content:space-between; padding: 4px 0; color:var(--ink-3);"><span>关联 PRD</span><span style="color:var(--accent);">§2.2 兑换流程 ↗</span></div>
+          <div style="display:flex; justify-content:space-between; padding: 4px 0; color:var(--ink-3);"><span>状态</span><span style="color:var(--ink);">默认 / 禁用 / 加载中</span></div>
+          <div style="display:flex; justify-content:space-between; padding: 4px 0; color:var(--ink-3);"><span>校验</span><span style="color:var(--warn);">2 条 · 待补</span></div>
+        </div>
+
+        <!-- AI 对话 -->
+        <div style="flex:1; padding: 14px; display:flex; flex-direction:column; gap:12px; overflow:auto;">
+          <div class="msg-row">
+            <div class="avatar user">我</div>
+            <div class="msg-bubble">
+              这个按钮点击后应该有哪些校验？
+              <div class="meta">已绑定上下文：<span class="ctx-chip"><span class="badge elem">元</span>Btn 确认兑换</span></div>
+            </div>
+          </div>
+          <div class="msg-row">
+            <div class="avatar ai"></div>
+            <div class="msg-bubble">
+              基于 PRD §2.2 与现有兑换业务，建议 <strong>4 条校验</strong>：
+              <div class="ai-card">
+                <div class="ai-card-h"><strong>校验规则建议</strong> <span class="right">前端 + 后端</span></div>
+                <div class="ai-card-body">
+                  <ol style="margin:0; padding-left:18px;">
+                    <li>积分余额 ≥ 商品所需积分（前端 + 后端）</li>
+                    <li>当日兑换数 < 3（后端）</li>
+                    <li>商品库存 > 0 时才可点（前端禁用 + 后端兜底）</li>
+                    <li>账户非冻结状态（后端）</li>
+                  </ol>
+                </div>
+                <div class="ai-card-actions">
+                  <button class="primary">写入 PRD §2.2</button>
+                  <button>同步到原型禁用态</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ws-ai-input">
+          <div class="ai-textbox">
+            <div class="placeholder">围绕选中元素继续提问…</div>
+            <div class="ai-textbox-bar">
+              <span style="font-size:11px; color:var(--ink-4);">已选中 1 个元素</span>
+              <button class="ai-send" style="margin-left:auto;"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 13V3M4 7l4-4 4 4"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================== -->
+<!-- 5. 关联视图（核心创新）                                       -->
+<!-- ====================================================== -->
+<section class="section" data-screen-label="05 关联视图">
+  <div class="sec-head">
+    <div>
+      <div class="sec-num">05 / 核心创新</div>
+      <h2 class="sec-title">PRD ↔ 原型 · 双轨链路视图</h2>
+    </div>
+    <div class="sec-tags">
+      <span class="tag accent">P0</span>
+      <span class="tag ai">novel</span>
+      <span class="tag">关联</span>
+    </div>
+  </div>
+  <p class="sec-desc">
+    把 PRD 的章节大纲铺在左轨，把对应原型页面铺在右轨，<strong>用细线连接两边的功能点</strong>。一条线代表一处「文档说了 → 原型实现了」的契约。线变红了，说明一边动了、契约失衡，AI 会建议同步修复。
+  </p>
+
+  <div class="screen">
+    <div class="chrome">
+      <div class="chrome-dots"><i></i><i></i><i></i></div>
+      <div class="chrome-tabs"><span class="chrome-tab"><span class="dot"></span>关联视图</span></div>
+      <div class="chrome-url">workbench.app/p/loyalty/links</div>
+    </div>
+
+    <div style="background: var(--bg); padding: 24px 32px; min-height: 700px;">
+      <div style="display:flex; align-items:baseline; gap:12px; margin-bottom: 14px;">
+        <h3 style="margin:0; font-family:var(--font-serif); font-size: 22px;">会员积分系统 · 契约图</h3>
+        <span style="font-size:12px; color: var(--ink-3);">14 条关联 · <span style="color:var(--danger)">2 条失衡</span> · <span style="color:var(--ai)">3 条 AI 建议</span></span>
+        <div style="margin-left:auto; display:flex; gap:6px; align-items:center;">
+          <span style="font-size:11px; color:var(--ink-4);">显示</span>
+          <div class="seg" style="display:inline-flex; background:var(--bg-2); border:1px solid var(--line); border-radius:5px; padding:2px;">
+            <button style="font-size:11.5px; padding:3px 8px; background:var(--surface); color:var(--ink); border:none; border-radius:3px; box-shadow:var(--shadow-1);">全部</button>
+            <button style="font-size:11.5px; padding:3px 8px; background:transparent; color:var(--ink-3); border:none; border-radius:3px;">失衡</button>
+            <button style="font-size:11.5px; padding:3px 8px; background:transparent; color:var(--ink-3); border:none; border-radius:3px;">未关联</button>
+          </div>
+          <button class="btn"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8a5 5 0 0 1 10 0M3 8h10"/></svg>AI 自动建议关联</button>
+        </div>
+      </div>
+
+      <!-- 双轨容器 -->
+      <div style="position:relative; display: grid; grid-template-columns: 1fr 280px 1fr; gap: 0; min-height: 580px;">
+        <!-- 左轨：PRD 章节 -->
+        <div>
+          <div style="font-size:11px; color:var(--ink-4); letter-spacing:0.06em; text-transform: uppercase; margin-bottom: 10px; display:flex; align-items:center; gap:6px;">
+            <span style="width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block;"></span>
+            PRD · 会员积分系统设计 v3
+          </div>
+          <div style="display:flex; flex-direction:column; gap: 8px;">
+            <!-- 章节卡 -->
+            <div data-anchor="left-1" style="background: var(--surface); border:1px solid var(--line); border-radius:8px; padding: 10px 12px;">
+              <div style="font-size:11px; font-family: var(--font-mono); color:var(--ink-4);">§1 · 背景与目标</div>
+              <div style="font-size:13px; font-weight:500; margin-top:2px;">闭环获取与兑换</div>
+              <div style="font-size:11.5px; color:var(--ink-3); margin-top:4px;">2 个功能点 · 已关联 2</div>
+            </div>
+            <div data-anchor="left-2" style="background: var(--surface); border:1px solid var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); border-radius:8px; padding: 10px 12px;">
+              <div style="font-size:11px; font-family: var(--font-mono); color:var(--accent);">§2.1 · 积分获取规则</div>
+              <div style="font-size:13px; font-weight:500; margin-top:2px;">订单实付 1:1 累积</div>
+              <div style="font-size:11.5px; color:var(--ink-3); margin-top:4px;">5 条规则 · <span style="color:var(--ok)">5 已关联</span></div>
+            </div>
+            <div data-anchor="left-3" style="background: var(--surface); border:1px solid var(--line); border-radius:8px; padding: 10px 12px;">
+              <div style="font-size:11px; font-family: var(--font-mono); color:var(--ink-4);">§2.2 · 积分兑换流程</div>
+              <div style="font-size:13px; font-weight:500; margin-top:2px;">选品 → 提交 → 审核 → 发货</div>
+              <div style="font-size:11.5px; color:var(--ink-3); margin-top:4px;">4 个节点 · <span style="color:var(--danger)">1 失衡</span></div>
+            </div>
+            <div data-anchor="left-4" style="background: var(--surface); border:1px solid var(--line); border-radius:8px; padding: 10px 12px;">
+              <div style="font-size:11px; font-family: var(--font-mono); color:var(--ink-4);">§2.3 · 积分查询页</div>
+              <div style="font-size:13px; font-weight:500; margin-top:2px;">明细 · 余额 · 即将过期</div>
+              <div style="font-size:11.5px; color:var(--ink-3); margin-top:4px;">3 个区块 · 已关联 3</div>
+            </div>
+            <div data-anchor="left-5" style="background: var(--surface); border:1px dashed var(--warn); border-radius:8px; padding: 10px 12px;">
+              <div style="font-size:11px; font-family: var(--font-mono); color:var(--warn);">§3 · 异常场景</div>
+              <div style="font-size:13px; font-weight:500; margin-top:2px;">积分不足 · 库存售罄 · 网络异常</div>
+              <div style="font-size:11.5px; color:var(--ink-3); margin-top:4px;">3 个场景 · <span style="color:var(--warn)">1 未关联</span></div>
+            </div>
+            <div data-anchor="left-6" style="background: var(--surface); border:1px solid var(--line); border-radius:8px; padding: 10px 12px;">
+              <div style="font-size:11px; font-family: var(--font-mono); color:var(--ink-4);">§4 · 验收标准</div>
+              <div style="font-size:13px; font-weight:500; margin-top:2px;">7 条验收用例</div>
+              <div style="font-size:11.5px; color:var(--ink-3); margin-top:4px;">已关联 5 / 7</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 中间连线区 SVG -->
+        <div style="position:relative;" id="link-canvas">
+          <svg viewBox="0 0 280 580" preserveAspectRatio="none" style="width:100%; height:100%; min-height: 580px;">
+            <!-- 关联线，从左卡右边到右卡左边 -->
+            <defs>
+              <marker id="dot-ok" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="6" markerHeight="6">
+                <circle cx="3" cy="3" r="2.5" fill="#2f7a4d"/>
+              </marker>
+              <marker id="dot-bad" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="6" markerHeight="6">
+                <circle cx="3" cy="3" r="2.5" fill="#b22e2e"/>
+              </marker>
+              <marker id="dot-ai" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="6" markerHeight="6">
+                <circle cx="3" cy="3" r="2.5" fill="#5b3df5"/>
+              </marker>
+              <marker id="dot-warn" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="6" markerHeight="6">
+                <circle cx="3" cy="3" r="2.5" fill="#b46a00"/>
+              </marker>
+            </defs>
+
+            <!-- §1 → 主页 hero -->
+            <path d="M0,40 C100,40 180,60 280,60" stroke="#2f7a4d" stroke-width="1.5" fill="none" marker-start="url(#dot-ok)" marker-end="url(#dot-ok)" opacity="0.7"/>
+            <!-- §2.1 → 订单完成页（多条） -->
+            <path d="M0,120 C120,120 160,160 280,160" stroke="#d54a17" stroke-width="2" fill="none" marker-start="url(#dot-bad)" marker-end="url(#dot-bad)" opacity="0.95"/>
+            <text x="140" y="138" font-size="10" font-family="JetBrains Mono" fill="#d54a17" text-anchor="middle">5 条规则</text>
+            <!-- §2.2 → 兑换页 (失衡) -->
+            <path d="M0,200 C100,200 180,240 280,240" stroke="#b22e2e" stroke-width="2" stroke-dasharray="5 4" fill="none" marker-start="url(#dot-bad)" marker-end="url(#dot-bad)"/>
+            <text x="140" y="218" font-size="10" font-family="JetBrains Mono" fill="#b22e2e" text-anchor="middle">⚠ 失衡</text>
+            <!-- §2.2 → 确认弹窗 (ok) -->
+            <path d="M0,210 C100,250 180,300 280,310" stroke="#2f7a4d" stroke-width="1.5" fill="none" marker-start="url(#dot-ok)" marker-end="url(#dot-ok)" opacity="0.6"/>
+            <!-- §2.3 → 查询页 -->
+            <path d="M0,290 C120,290 160,380 280,390" stroke="#2f7a4d" stroke-width="1.5" fill="none" marker-start="url(#dot-ok)" marker-end="url(#dot-ok)" opacity="0.7"/>
+            <!-- §3 异常 → 积分不足页 -->
+            <path d="M0,380 C100,400 180,440 280,460" stroke="#b46a00" stroke-width="1.5" stroke-dasharray="3 3" fill="none" marker-start="url(#dot-warn)" marker-end="url(#dot-warn)"/>
+            <!-- §3 → AI 建议 -->
+            <path d="M0,400 C120,420 160,500 280,520" stroke="#5b3df5" stroke-width="1.5" stroke-dasharray="2 4" fill="none" marker-start="url(#dot-ai)" marker-end="url(#dot-ai)"/>
+            <text x="140" y="465" font-size="10" font-family="JetBrains Mono" fill="#5b3df5" text-anchor="middle">✦ AI 建议</text>
+            <!-- §4 → 多 -->
+            <path d="M0,490 C100,500 180,520 280,530" stroke="#2f7a4d" stroke-width="1" fill="none" marker-start="url(#dot-ok)" marker-end="url(#dot-ok)" opacity="0.5"/>
+          </svg>
+        </div>
+
+        <!-- 右轨：原型页面缩略 -->
+        <div>
+          <div style="font-size:11px; color:var(--ink-4); letter-spacing:0.06em; text-transform: uppercase; margin-bottom: 10px; display:flex; align-items:center; gap:6px;">
+            <span style="width:6px;height:6px;border-radius:50%;background:var(--ai);display:inline-block;"></span>
+            原型 · Web · 14 张
+          </div>
+          <div style="display:flex; flex-direction:column; gap: 8px;">
+            <div style="background: var(--surface); border:1px solid var(--line); border-radius:8px; padding: 10px 12px; display:flex; gap:10px; align-items:center;">
+              <div style="width:46px; height:32px; background: linear-gradient(135deg,#e9e5dc,#cfc8b9); border-radius:4px; flex:none;"></div>
+              <div style="flex:1; min-width:0;">
+                <div style="font-size:13px; font-weight:500;">主页 / Hero</div>
+                <div style="font-size:11px; color:var(--ink-3);">v2 · <span class="badge-state st-final" style="font-size:10px; padding: 1px 6px;">已定稿</span></div>
+              </div>
+            </div>
+            <div style="background: var(--surface); border:1px solid var(--line); border-radius:8px; padding: 10px 12px; display:flex; gap:10px; align-items:center;">
+              <div style="width:46px; height:32px; background: linear-gradient(135deg,#e8dcdc,#c89a9a); border-radius:4px; flex:none;"></div>
+              <div style="flex:1;">
+                <div style="font-size:13px; font-weight:500;">订单完成页 / Toast</div>
+                <div style="font-size:11px; color:var(--ink-3);">v3 · 已关联 5 处规则</div>
+              </div>
+            </div>
+            <div style="background: var(--surface); border:1px solid var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); border-radius:8px; padding: 10px 12px; display:flex; gap:10px; align-items:center;">
+              <div style="width:46px; height:32px; background: linear-gradient(135deg,#dde6e0,#b5c8bd); border-radius:4px; flex:none;"></div>
+              <div style="flex:1;">
+                <div style="font-size:13px; font-weight:500;">积分兑换页</div>
+                <div style="font-size:11px; color:var(--danger);">⚠ PRD 已改 v3，原型仍是 v4</div>
+              </div>
+            </div>
+            <div style="background: var(--surface); border:1px solid var(--line); border-radius:8px; padding: 10px 12px; display:flex; gap:10px; align-items:center;">
+              <div style="width:46px; height:32px; background: linear-gradient(135deg,#e0d8e8,#a896c0); border-radius:4px; flex:none;"></div>
+              <div style="flex:1;">
+                <div style="font-size:13px; font-weight:500;">兑换确认弹窗</div>
+                <div style="font-size:11px; color:var(--ink-3);">v1 · 待评审</div>
+              </div>
+            </div>
+            <div style="background: var(--surface); border:1px solid var(--line); border-radius:8px; padding: 10px 12px; display:flex; gap:10px; align-items:center;">
+              <div style="width:46px; height:32px; background: linear-gradient(135deg,#dce5e8,#96b0c0); border-radius:4px; flex:none;"></div>
+              <div style="flex:1;">
+                <div style="font-size:13px; font-weight:500;">积分查询页</div>
+                <div style="font-size:11px; color:var(--ink-3);">v2 · 已定稿</div>
+              </div>
+            </div>
+            <div style="background: var(--surface); border:1px solid var(--line); border-radius:8px; padding: 10px 12px; display:flex; gap:10px; align-items:center;">
+              <div style="width:46px; height:32px; background: linear-gradient(135deg,#fbe9e0,#f0c0a0); border-radius:4px; flex:none;"></div>
+              <div style="flex:1;">
+                <div style="font-size:13px; font-weight:500;">异常态：积分不足</div>
+                <div style="font-size:11px; color:var(--warn);">v1 · 待评审</div>
+              </div>
+            </div>
+            <div style="background: var(--bg-2); border:1px dashed var(--ai); border-radius:8px; padding: 10px 12px; display:flex; gap:10px; align-items:center;">
+              <div style="width:46px; height:32px; background: var(--ai-soft); border-radius:4px; flex:none; display:grid; place-items:center; color:var(--ai); font-size:14px;">✦</div>
+              <div style="flex:1;">
+                <div style="font-size:13px; font-weight:500; color: var(--ai);">建议新建：网络异常 Toast</div>
+                <div style="font-size:11px; color:var(--ink-3);">AI 检测到 §3 缺少对应原型</div>
+              </div>
+            </div>
+            <div style="background: var(--surface); border:1px solid var(--line); border-radius:8px; padding: 10px 12px; display:flex; gap:10px; align-items:center;">
+              <div style="width:46px; height:32px; background: linear-gradient(135deg,#e2e0dc,#b8b3a8); border-radius:4px; flex:none;"></div>
+              <div style="flex:1;">
+                <div style="font-size:13px; font-weight:500;">兑换成功页</div>
+                <div style="font-size:11px; color:var(--ink-3);">v2 · 已定稿</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 失衡警示卡 -->
+      <div style="margin-top: 24px; background: var(--surface); border: 1px solid var(--danger); border-left: 3px solid var(--danger); border-radius: var(--r-md); padding: 14px 18px; display:flex; gap: 16px; align-items: flex-start;">
+        <div style="width:28px; height:28px; border-radius:50%; background: var(--danger-soft); color:var(--danger); display:grid; place-items:center; flex:none; font-size:14px;">!</div>
+        <div style="flex:1;">
+          <div style="font-weight:500; font-size: 14px; margin-bottom: 4px;">检测到 1 处失衡</div>
+          <div style="font-size:13px; color:var(--ink-2); line-height:1.6;">
+            PRD §2.2 在 14:02 加入了「单笔上限 5000 分」规则，但原型「积分兑换页」未呈现上限提示。AI 已生成 2 个修复方案。
+          </div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn">忽略</button>
+          <button class="btn primary">查看修复方案 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p style="margin-top:14px; font-size: 12.5px; color: var(--ink-3);">
+    <strong style="color:var(--ink)">为什么这个有用 ·</strong>
+    传统方式下，PRD 与原型的关联藏在文档里的「见图 X」。这里把它做成<em>可视化的契约</em>——一眼看出哪边欠债。AI 在两边持续扫描，谁动了就提示对面同步。
+  </p>
+</section>
+
+<!-- ====================================================== -->
+<!-- 6. 原型图列表 / 状态管理                                      -->
+<!-- ====================================================== -->
+<section class="section" data-screen-label="06 原型列表">
+  <div class="sec-head">
+    <div>
+      <div class="sec-num">06 / 原型管理</div>
+      <h2 class="sec-title">所有状态原型，一表掌握</h2>
+    </div>
+    <div class="sec-tags"><span class="tag">P0</span><span class="tag">8 状态</span></div>
+  </div>
+  <p class="sec-desc">列表视图，按状态、所属 PRD、版本筛选；右侧抽屉直接看缩略与历史。状态可拖拽流转，像看板一样。</p>
+
+  <div class="screen">
+    <div class="chrome">
+      <div class="chrome-dots"><i></i><i></i><i></i></div>
+      <div class="chrome-tabs"><span class="chrome-tab"><span class="dot"></span>原型 · 全部</span></div>
+      <div class="chrome-url">workbench.app/p/loyalty/proto</div>
+    </div>
+
+    <div style="padding: 22px 28px;">
+      <!-- 工具条 -->
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom: 16px;">
+        <h3 style="margin:0; font-family:var(--font-serif); font-size:18px; font-weight:600;">原型图</h3>
+        <span style="font-size:12px; color:var(--ink-3); font-family:var(--font-mono);">14 项</span>
+        <div style="margin-left: auto; display:flex; gap: 8px; align-items:center;">
+          <div style="position:relative;">
+            <input type="text" placeholder="搜索原型 / 关联 PRD…" style="width: 220px; padding: 5px 10px 5px 28px; border:1px solid var(--line); border-radius: 5px; font-size:12px; font-family: inherit;">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="var(--ink-4)" stroke-width="1.5" style="position:absolute; left:8px; top:7px;"><circle cx="7" cy="7" r="4.5"/><path d="M11 11l3 3"/></svg>
+          </div>
+          <div class="seg" style="display:inline-flex; background:var(--bg-2); border:1px solid var(--line); border-radius:5px; padding:2px;">
+            <button style="font-size:11.5px; padding:3px 10px; background:var(--surface); color:var(--ink); border:none; border-radius:3px;">表格</button>
+            <button style="font-size:11.5px; padding:3px 10px; background:transparent; color:var(--ink-3); border:none; border-radius:3px;">看板</button>
+            <button style="font-size:11.5px; padding:3px 10px; background:transparent; color:var(--ink-3); border:none; border-radius:3px;">画廊</button>
+          </div>
+          <button class="btn primary"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v10M3 8h10"/></svg>新建原型</button>
+        </div>
+      </div>
+
+      <!-- 状态筛选 chip -->
+      <div style="display:flex; flex-wrap:wrap; gap: 6px; margin-bottom: 14px;">
+        <span style="background: var(--ink); color:#fff; font-size:11px; padding:3px 10px; border-radius: 4px;">全部 · 14</span>
+        <span class="badge-state st-draft">草稿 · 3</span>
+        <span class="badge-state st-gen">AI 生成中 · 1</span>
+        <span class="badge-state st-pending">待确认 · 2</span>
+        <span class="badge-state st-review">待评审 · 2</span>
+        <span class="badge-state st-reviewed">已评审 · 1</span>
+        <span class="badge-state st-tofix">待修改 · 2</span>
+        <span class="badge-state st-final">已定稿 · 2</span>
+        <span class="badge-state st-archived">已废弃 · 1</span>
+      </div>
+
+      <!-- 表格 -->
+      <div style="border:1px solid var(--line); border-radius: var(--r-md); overflow: hidden;">
+        <div style="display:grid; grid-template-columns: 36px 2fr 1.4fr 110px 70px 1fr 90px 36px; padding: 9px 14px; background: var(--bg-2); font-size:11px; color:var(--ink-4); letter-spacing:0.04em; text-transform:uppercase; border-bottom: 1px solid var(--line);">
+          <span></span><span>原型名称</span><span>关联 PRD</span><span>状态</span><span>版本</span><span>更新</span><span>评论</span><span></span>
+        </div>
+        <div style="font-size:13px;">
+          <!-- 行 -->
+          <div class="ws-row" style="display:grid; grid-template-columns: 36px 2fr 1.4fr 110px 70px 1fr 90px 36px; padding: 11px 14px; align-items:center; border-bottom: 1px solid var(--line);">
+            <div style="width:24px; height:24px; border-radius:4px; background: linear-gradient(135deg,#e9e5dc,#cfc8b9);"></div>
+            <span><strong>主页 / Hero</strong> <span style="color:var(--ink-4); font-size:12px;">· Web · 1280×800</span></span>
+            <span style="color:var(--accent);">§1 · 背景与目标</span>
+            <span><span class="badge-state st-final">已定稿</span></span>
+            <span style="font-family:var(--font-mono); color:var(--ink-3);">v2</span>
+            <span style="color:var(--ink-3);">2 天前 · 林</span>
+            <span style="color:var(--ink-3);">3</span>
+            <span style="color:var(--ink-4); cursor:pointer;">⋯</span>
+          </div>
+          <div class="ws-row" style="display:grid; grid-template-columns: 36px 2fr 1.4fr 110px 70px 1fr 90px 36px; padding: 11px 14px; align-items:center; border-bottom: 1px solid var(--line); background: rgba(213,74,23,0.03);">
+            <div style="width:24px; height:24px; border-radius:4px; background: linear-gradient(135deg,#dde6e0,#b5c8bd);"></div>
+            <span><strong>积分兑换页</strong> <span style="color:var(--ink-4); font-size:12px;">· Web · 4 状态</span> <span style="color:var(--danger); font-size:11px;">⚠ 与 PRD 失衡</span></span>
+            <span style="color:var(--accent);">§2.2 · 积分兑换流程</span>
+            <span><span class="badge-state st-tofix">待修改</span></span>
+            <span style="font-family:var(--font-mono); color:var(--ink-3);">v4</span>
+            <span style="color:var(--ink-3);">11:38 · 陈</span>
+            <span style="color:var(--ink-3);">5</span>
+            <span style="color:var(--ink-4); cursor:pointer;">⋯</span>
+          </div>
+          <div class="ws-row" style="display:grid; grid-template-columns: 36px 2fr 1.4fr 110px 70px 1fr 90px 36px; padding: 11px 14px; align-items:center; border-bottom: 1px solid var(--line);">
+            <div style="width:24px; height:24px; border-radius:4px; background: linear-gradient(135deg,#e0d8e8,#a896c0);"></div>
+            <span><strong>兑换确认弹窗</strong> <span style="color:var(--ink-4); font-size:12px;">· Modal</span></span>
+            <span style="color:var(--accent);">§2.2 · 积分兑换流程</span>
+            <span><span class="badge-state st-review">待评审</span></span>
+            <span style="font-family:var(--font-mono); color:var(--ink-3);">v1</span>
+            <span style="color:var(--ink-3);">昨天 · 林</span>
+            <span style="color:var(--ink-3);">2</span>
+            <span style="color:var(--ink-4); cursor:pointer;">⋯</span>
+          </div>
+          <div class="ws-row" style="display:grid; grid-template-columns: 36px 2fr 1.4fr 110px 70px 1fr 90px 36px; padding: 11px 14px; align-items:center; border-bottom: 1px solid var(--line);">
+            <div style="width:24px; height:24px; border-radius:4px; background: linear-gradient(135deg,#fbe9e0,#f0c0a0);"></div>
+            <span><strong>异常态：积分不足</strong> <span style="color:var(--ink-4); font-size:12px;">· Toast + 灰态</span></span>
+            <span style="color:var(--accent);">§3 · 异常场景</span>
+            <span><span class="badge-state st-pending">待确认</span></span>
+            <span style="font-family:var(--font-mono); color:var(--ink-3);">v1</span>
+            <span style="color:var(--ink-3);">11:02 · ✦ AI</span>
+            <span style="color:var(--ink-3);">0</span>
+            <span style="color:var(--ink-4); cursor:pointer;">⋯</span>
+          </div>
+          <div class="ws-row" style="display:grid; grid-template-columns: 36px 2fr 1.4fr 110px 70px 1fr 90px 36px; padding: 11px 14px; align-items:center; border-bottom: 1px solid var(--line);">
+            <div style="width:24px; height:24px; border-radius:4px; background: linear-gradient(135deg,#dce5e8,#96b0c0);"></div>
+            <span><strong>积分查询页</strong> <span style="color:var(--ink-4); font-size:12px;">· 移动端</span></span>
+            <span style="color:var(--accent);">§2.3 · 积分查询页</span>
+            <span><span class="badge-state st-final">已定稿</span></span>
+            <span style="font-family:var(--font-mono); color:var(--ink-3);">v2</span>
+            <span style="color:var(--ink-3);">3 天前 · 王</span>
+            <span style="color:var(--ink-3);">7</span>
+            <span style="color:var(--ink-4); cursor:pointer;">⋯</span>
+          </div>
+          <div class="ws-row" style="display:grid; grid-template-columns: 36px 2fr 1.4fr 110px 70px 1fr 90px 36px; padding: 11px 14px; align-items:center; border-bottom: 1px solid var(--line);">
+            <div style="width:24px; height:24px; border-radius:4px; background: var(--ai-soft); display:grid; place-items:center; color:var(--ai); font-size:14px;">✦</div>
+            <span><strong>网络异常 Toast</strong> <span style="color:var(--ink-4); font-size:12px;">· AI 草稿</span></span>
+            <span style="color:var(--ink-4);">未关联</span>
+            <span><span class="badge-state st-gen">AI 生成中</span></span>
+            <span style="font-family:var(--font-mono); color:var(--ink-3);">v0</span>
+            <span style="color:var(--ink-3);">刚刚 · ✦</span>
+            <span style="color:var(--ink-3);">0</span>
+            <span style="color:var(--ink-4); cursor:pointer;">⋯</span>
+          </div>
+          <div class="ws-row" style="display:grid; grid-template-columns: 36px 2fr 1.4fr 110px 70px 1fr 90px 36px; padding: 11px 14px; align-items:center; opacity: 0.55;">
+            <div style="width:24px; height:24px; border-radius:4px; background: linear-gradient(135deg,#d8d6d2,#a8a6a0);"></div>
+            <span><strong style="text-decoration: line-through;">兑换页 · 旧版（金币方案）</strong></span>
+            <span style="color:var(--ink-4);">—</span>
+            <span><span class="badge-state st-archived">已废弃</span></span>
+            <span style="font-family:var(--font-mono); color:var(--ink-4);">v1</span>
+            <span style="color:var(--ink-4);">3 周前</span>
+            <span style="color:var(--ink-4);">12</span>
+            <span style="color:var(--ink-4); cursor:pointer;">⋯</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================== -->
+<!-- 7. 版本管理 / 对比                                          -->
+<!-- ====================================================== -->
+<section class="section" data-screen-label="07 版本对比">
+  <div class="sec-head">
+    <div>
+      <div class="sec-num">07 / 版本</div>
+      <h2 class="sec-title">两个版本，并排比对</h2>
+    </div>
+    <div class="sec-tags"><span class="tag">P1</span><span class="tag">PRD + 原型 同时</span></div>
+  </div>
+  <p class="sec-desc">PRD 和原型共用同一个版本时间线。任意两个时间点可以并排比对，左右各显示当时的文档与对应原型——「文档变成这样的同时，原型变成了那样」。</p>
+
+  <div class="screen">
+    <div class="chrome">
+      <div class="chrome-dots"><i></i><i></i><i></i></div>
+      <div class="chrome-tabs"><span class="chrome-tab"><span class="dot"></span>版本对比 · v2 ↔ v3</span></div>
+      <div class="chrome-url">workbench.app/p/loyalty/version/diff?from=v2&to=v3</div>
+    </div>
+
+    <div style="padding: 0;">
+      <!-- 时间线 -->
+      <div style="padding: 16px 28px; border-bottom: 1px solid var(--line); background: var(--bg);">
+        <div style="font-size:11px; color:var(--ink-4); letter-spacing:0.06em; text-transform:uppercase; margin-bottom:10px;">版本时间线 · 会员积分系统</div>
+        <div style="position:relative; height: 56px;">
+          <!-- 主轴 -->
+          <div style="position:absolute; left:0; right:0; top:28px; height: 2px; background: var(--line);"></div>
+          <!-- 节点 -->
+          <div style="position:absolute; left:5%; top:18px; width:22px; height:22px; border-radius:50%; background: var(--bg-2); border: 2px solid var(--line); display:grid; place-items:center; font-size:10px; font-family:var(--font-mono); color:var(--ink-3);">v1</div>
+          <div style="position:absolute; left:5%; top:42px; font-size:11px; color:var(--ink-4); white-space:nowrap; transform: translateX(-30%);">3 周前</div>
+
+          <div style="position:absolute; left:25%; top:18px; width:22px; height:22px; border-radius:50%; background: var(--surface); border: 2px solid var(--accent); display:grid; place-items:center; font-size:10px; font-family:var(--font-mono); color:var(--accent); font-weight:600; cursor:pointer;">v2</div>
+          <div style="position:absolute; left:25%; top:42px; font-size:11px; color:var(--accent); white-space:nowrap; transform: translateX(-30%); font-weight:500;">v2 · 评审稿</div>
+
+          <div style="position:absolute; left:50%; top:18px; width:22px; height:22px; border-radius:50%; background: var(--ai-soft); border: 2px solid var(--ai); display:grid; place-items:center; font-size:10px; font-family:var(--font-mono); color:var(--ai); font-weight:600;">✦</div>
+          <div style="position:absolute; left:50%; top:42px; font-size:11px; color:var(--ai); white-space:nowrap; transform: translateX(-30%);">AI 批量改写</div>
+
+          <div style="position:absolute; left:65%; top:18px; width:22px; height:22px; border-radius:50%; background: var(--bg-2); border: 2px solid var(--line); display:grid; place-items:center; font-size:10px; font-family:var(--font-mono); color:var(--ink-3);">·</div>
+          <div style="position:absolute; left:65%; top:42px; font-size:11px; color:var(--ink-4); white-space:nowrap; transform: translateX(-30%);">5 天前</div>
+
+          <div style="position:absolute; left:90%; top:18px; width:22px; height:22px; border-radius:50%; background: var(--surface); border: 2px solid var(--accent); display:grid; place-items:center; font-size:10px; font-family:var(--font-mono); color:var(--accent); font-weight:600; cursor:pointer;">v3</div>
+          <div style="position:absolute; left:90%; top:42px; font-size:11px; color:var(--accent); white-space:nowrap; transform: translateX(-30%); font-weight:500;">v3 · 当前</div>
+
+          <!-- 高亮区段 -->
+          <div style="position:absolute; left:25%; right:10%; top:24px; height:10px; background: var(--accent-soft); border-radius: 5px; z-index: -1;"></div>
+        </div>
+      </div>
+
+      <!-- 双栏对比 -->
+      <div style="display:grid; grid-template-columns: 1fr 1fr; min-height: 480px;">
+        <!-- 左：v2 -->
+        <div style="border-right: 1px solid var(--line); padding: 20px 24px; background: var(--bg);">
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom: 14px;">
+            <span class="tag" style="font-family:var(--font-mono); background:var(--accent-soft); color:var(--accent-ink); border-color:transparent;">v2 · 评审稿</span>
+            <span style="font-size:11px; color:var(--ink-3);">8 天前 · 林禾</span>
+          </div>
+          <div style="background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px 22px; margin-bottom: 14px;">
+            <div style="font-size:11px; color:var(--ink-4); font-family:var(--font-mono); margin-bottom: 4px;">§2.1</div>
+            <div style="font-family:var(--font-serif); font-size:18px; font-weight:600; margin-bottom: 8px;">积分获取规则</div>
+            <div style="font-family:var(--font-serif); font-size:14px; line-height:1.7;">
+              用户在完成订单后，<span style="background:#fbe2e0; padding:0 2px;">按订单总金额获得积分</span>，1 元等于 1 分。
+            </div>
+          </div>
+          <div style="background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden;">
+            <div style="padding: 10px 14px; font-size:11px; color:var(--ink-4); font-family:var(--font-mono); background: var(--bg-2); border-bottom: 1px solid var(--line);">关联原型 · 积分兑换页 v3</div>
+            <div style="padding: 14px; display:grid; grid-template-columns: repeat(3, 1fr); gap: 6px;">
+              <div style="height:42px; background: linear-gradient(135deg,#e9e5dc,#cfc8b9); border-radius:3px;"></div>
+              <div style="height:42px; background: linear-gradient(135deg,#dde6e0,#b5c8bd); border-radius:3px;"></div>
+              <div style="height:42px; background: linear-gradient(135deg,#e8dcdc,#c89a9a); border-radius:3px;"></div>
+            </div>
+            <div style="padding: 10px 14px; font-size:12px; color:var(--ink-3);">无积分上限提示</div>
+          </div>
+        </div>
+        <!-- 右：v3 -->
+        <div style="padding: 20px 24px;">
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom: 14px;">
+            <span class="tag" style="font-family:var(--font-mono); background:var(--ok-soft); color:var(--ok); border-color:transparent;">v3 · 当前</span>
+            <span style="font-size:11px; color:var(--ink-3);">14:02 · 林禾 · ✦ AI 协助</span>
+          </div>
+          <div style="background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px 22px; margin-bottom: 14px;">
+            <div style="font-size:11px; color:var(--ink-4); font-family:var(--font-mono); margin-bottom: 4px;">§2.1</div>
+            <div style="font-family:var(--font-serif); font-size:18px; font-weight:600; margin-bottom: 8px;">积分获取规则</div>
+            <div style="font-family:var(--font-serif); font-size:14px; line-height:1.7;">
+              用户在完成订单后，<span style="background:#e3f1e8; padding:0 2px;">按订单实付金额获得积分（含运费不计）</span>，1 元等于 1 分；<span style="background:#e3f1e8; padding:0 2px;">单笔上限 5000 分，超出走人工审批</span>。
+            </div>
+          </div>
+          <div style="background: var(--surface); border: 1px solid var(--danger); border-radius: 8px; overflow: hidden;">
+            <div style="padding: 10px 14px; font-size:11px; color:var(--danger); font-family:var(--font-mono); background: var(--danger-soft); border-bottom: 1px solid var(--danger);">关联原型 · 积分兑换页 v4 · ⚠ 需同步</div>
+            <div style="padding: 14px; display:grid; grid-template-columns: repeat(3, 1fr); gap: 6px;">
+              <div style="height:42px; background: linear-gradient(135deg,#e9e5dc,#cfc8b9); border-radius:3px;"></div>
+              <div style="height:42px; background: linear-gradient(135deg,#dde6e0,#b5c8bd); border-radius:3px;"></div>
+              <div style="height:42px; background: linear-gradient(135deg,#e8dcdc,#c89a9a); border-radius:3px;"></div>
+            </div>
+            <div style="padding: 10px 14px; font-size:12px; color:var(--danger);">原型未呈现「单笔上限 5000」提示</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 变更摘要 -->
+      <div style="padding: 16px 28px; border-top: 1px solid var(--line); background: linear-gradient(180deg, #fbfaff 0%, var(--surface) 100%); display:flex; gap:14px; align-items:flex-start;">
+        <span style="background:var(--ai-soft); color:var(--ai); padding:3px 10px; border-radius:4px; font-size:11px; font-weight:500; flex:none;">✦ AI 总结此次变更</span>
+        <p style="margin:0; font-size:13px; color:var(--ink-2); line-height:1.6;">
+          v2 → v3 共修改 <strong>3 处规则</strong>：明确实付金额口径、加入单笔上限、补充冻结期处理。<strong>原型「积分兑换页」需要更新 1 处</strong>（上限提示）。其他 PRD 章节未受影响。
+        </p>
+        <button class="btn">回滚到 v2</button>
+        <button class="btn primary">同步到原型</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================== -->
+<!-- 8. 评审与评论                                              -->
+<!-- ====================================================== -->
+<section class="section" data-screen-label="08 评审与评论">
+  <div class="sec-head">
+    <div>
+      <div class="sec-num">08 / 评审</div>
+      <h2 class="sec-title">评论可以钉在文字、按钮或一处差异上</h2>
+    </div>
+    <div class="sec-tags"><span class="tag">P1</span><span class="tag">协作</span></div>
+  </div>
+  <p class="sec-desc">评论锚点不止针对一段文字。可以钉在原型某个按钮、某次版本差异、AI 的某条建议——评审被组织成一份可勾选的清单。</p>
+
+  <div class="screen">
+    <div class="chrome">
+      <div class="chrome-dots"><i></i><i></i><i></i></div>
+      <div class="chrome-tabs"><span class="chrome-tab"><span class="dot"></span>评审 · 会员积分系统</span></div>
+      <div class="chrome-url">workbench.app/p/loyalty/review/r-031</div>
+    </div>
+
+    <div style="padding: 24px 32px;">
+      <!-- 评审头 -->
+      <div style="display:flex; align-items:center; gap: 14px; margin-bottom: 18px;">
+        <div>
+          <div style="font-size:12px; color:var(--ink-4); font-family:var(--font-mono);">REVIEW · R-031</div>
+          <h3 style="margin: 2px 0; font-family: var(--font-serif); font-size: 22px; font-weight:600;">v3 评审 · 会员积分系统</h3>
+          <div style="font-size:12px; color:var(--ink-3);">林禾 发起 · 2 位评审人 · 截止明天 18:00</div>
+        </div>
+        <div style="margin-left:auto; display:flex; gap:8px; align-items:center;">
+          <div class="avatar-stack">
+            <div class="a" style="background:#3949ab">陈</div>
+            <div class="a" style="background:#0369a1">王</div>
+          </div>
+          <button class="btn">导出评审纪要</button>
+          <button class="btn primary">完成评审</button>
+        </div>
+      </div>
+
+      <!-- 进度 + 总结 -->
+      <div style="display:grid; grid-template-columns: 1.2fr 1fr; gap: 16px; margin-bottom: 22px;">
+        <div style="border:1px solid var(--line); border-radius: var(--r-md); padding: 14px 18px;">
+          <div style="display:flex; align-items:center; gap: 14px; margin-bottom: 8px;">
+            <div style="font-family: var(--font-serif); font-size: 32px; font-weight:600;">7<span style="color:var(--ink-3); font-size:14px; font-family: var(--font-sans); font-weight:400;"> / 12</span></div>
+            <div style="flex:1;">
+              <div style="height:6px; background:var(--bg-2); border-radius:3px; overflow:hidden;">
+                <div style="width:58%; height:100%; background: var(--ok);"></div>
+              </div>
+              <div style="font-size:11px; color:var(--ink-3); margin-top:4px;">已解决 7 · 待处理 3 · 阻塞 2</div>
+            </div>
+          </div>
+          <div style="font-size:12px; color:var(--ink-3);">阻塞项需在评审完成前处理</div>
+        </div>
+        <div style="border:1px solid var(--line); border-radius: var(--r-md); padding: 14px 18px; background: linear-gradient(180deg, #fbfaff 0%, var(--surface) 100%);">
+          <div style="font-size:11px; color: var(--ai); margin-bottom:6px;">✦ AI 评审摘要</div>
+          <p style="margin:0; font-size:13px; line-height:1.5; color:var(--ink-2);">主要争议在「积分有效期」与「单笔上限」两点。建议先开 15 分钟会同步，再合并其余 8 条小修改。</p>
+        </div>
+      </div>
+
+      <!-- 评论清单 -->
+      <div style="display:grid; grid-template-columns: 1fr; gap: 8px;">
+        <!-- 评论卡 -->
+        <div style="border:1px solid var(--line); border-radius: var(--r-md); padding: 14px 18px; display:grid; grid-template-columns: 28px 1fr auto; gap: 12px;">
+          <div class="a" style="width:28px; height:28px; border-radius:50%; background: #3949ab; color:#fff; display:grid; place-items:center; font-size:11px; font-weight:600;">陈</div>
+          <div>
+            <div style="display:flex; align-items:center; gap: 8px; margin-bottom: 4px;">
+              <strong style="font-size:13px;">陈一航</strong>
+              <span style="font-size:11px; color:var(--ink-4);">11:23 · 阻塞</span>
+              <span style="font-size:11px; background: var(--accent-soft); color:var(--accent-ink); padding:1px 6px; border-radius: 3px;">钉在 · §2.1 第 2 句</span>
+            </div>
+            <p style="margin:0 0 8px; font-size:13px; line-height: 1.6;">「按订单实付金额」需要明确：使用券抵扣后的金额算不算？这块业务上有过争议，建议补充一条明确的规则。</p>
+            <div style="background:var(--bg-2); border-radius:6px; padding:8px 10px; font-size:12px; color:var(--ink-2); border-left: 3px solid var(--accent); font-family: var(--font-serif);">
+              "用户在完成订单后，按订单<strong>实付金额</strong>获得积分..."
+            </div>
+            <div style="margin-top: 8px; display:flex; gap: 6px;">
+              <button class="btn"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l4 4 6-8"/></svg>解决</button>
+              <button class="btn">回复</button>
+              <button class="btn ghost"><span style="color:var(--ai)">✦</span> 让 AI 起草修订</button>
+            </div>
+          </div>
+          <span class="badge-state st-tofix" style="align-self: flex-start;">待修改</span>
+        </div>
+
+        <div style="border:1px solid var(--line); border-radius: var(--r-md); padding: 14px 18px; display:grid; grid-template-columns: 28px 1fr auto; gap: 12px;">
+          <div class="a" style="width:28px; height:28px; border-radius:50%; background: #0369a1; color:#fff; display:grid; place-items:center; font-size:11px; font-weight:600;">王</div>
+          <div>
+            <div style="display:flex; align-items:center; gap: 8px; margin-bottom: 4px;">
+              <strong style="font-size:13px;">王不悔</strong>
+              <span style="font-size:11px; color:var(--ink-4);">10:48</span>
+              <span style="font-size:11px; background: var(--ai-soft); color:var(--ai); padding:1px 6px; border-radius: 3px;">钉在 · 原型「确认兑换」按钮</span>
+            </div>
+            <p style="margin:0 0 8px; font-size:13px; line-height: 1.6;">这个按钮在禁用态没有 hover 提示。用户可能不知道为什么点不了。要不补一个 tooltip？</p>
+            <div style="background:var(--bg-2); border-radius:6px; padding: 6px 10px; font-size:12px; color:var(--ink-3); display:flex; align-items:center; gap: 8px;">
+              <div style="width:36px; height:18px; background: #ccc; border-radius: 3px; flex:none;"></div>
+              <span style="font-family:var(--font-mono); font-size: 11px;">Btn / Disabled</span>
+            </div>
+            <div style="margin-top: 8px; display:flex; gap: 6px;">
+              <button class="btn"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l4 4 6-8"/></svg>解决</button>
+              <button class="btn">回复</button>
+            </div>
+          </div>
+          <span class="badge-state st-pending" style="align-self: flex-start;">待确认</span>
+        </div>
+
+        <div style="border:1px solid var(--line); border-radius: var(--r-md); padding: 14px 18px; display:grid; grid-template-columns: 28px 1fr auto; gap: 12px; opacity: 0.65;">
+          <div class="a" style="width:28px; height:28px; border-radius:50%; background: #3949ab; color:#fff; display:grid; place-items:center; font-size:11px; font-weight:600;">陈</div>
+          <div>
+            <div style="display:flex; align-items:center; gap: 8px; margin-bottom: 4px;">
+              <strong style="font-size:13px;">陈一航</strong>
+              <span style="font-size:11px; color:var(--ink-4);">昨天 · 已解决</span>
+              <span style="font-size:11px; background: var(--bg-2); color:var(--ink-3); padding:1px 6px; border-radius: 3px;">钉在 · v2 → v3 差异</span>
+            </div>
+            <p style="margin:0; font-size:13px; line-height: 1.6; text-decoration: line-through;">v3 把「订单总金额」改成「实付金额」是有意为之吗？</p>
+          </div>
+          <span class="badge-state st-final" style="align-self: flex-start;">已解决</span>
+        </div>
+
+        <div style="border:1px dashed var(--ai); border-radius: var(--r-md); padding: 14px 18px; display:grid; grid-template-columns: 28px 1fr auto; gap: 12px; background: linear-gradient(180deg, #fbfaff 0%, var(--surface) 100%);">
+          <div style="width:28px; height:28px; border-radius:50%; background:#11110f; color:#fff; display:grid; place-items:center; font-size:13px;">✦</div>
+          <div>
+            <div style="display:flex; align-items:center; gap: 8px; margin-bottom: 4px;">
+              <strong style="font-size:13px; color:var(--ai);">AI 评审建议</strong>
+              <span style="font-size:11px; color:var(--ink-4);">检测到一致性问题</span>
+            </div>
+            <p style="margin:0 0 8px; font-size:13px; line-height: 1.6;">PRD §2.1 提到「单笔上限 5000 分」，但<strong>验收标准 §4 中未包含上限相关测试用例</strong>。建议补一条验收标准。</p>
+            <div style="display:flex; gap: 6px;">
+              <button class="btn primary">采纳 · 自动写入 §4</button>
+              <button class="btn">忽略</button>
+            </div>
+          </div>
+          <span style="align-self: flex-start; background: var(--ai); color: #fff; padding: 2px 8px; border-radius: 999px; font-size: 11px;">AI</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================== -->
+<!-- 9. 设计要点小结                                              -->
+<!-- ====================================================== -->
+<section class="section">
+  <div class="sec-head">
+    <div>
+      <div class="sec-num">09 / 设计要点</div>
+      <h2 class="sec-title">这套方案与众不同的几处</h2>
+    </div>
+  </div>
+
+  <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
+    <div style="border:1px solid var(--line); border-radius: var(--r-md); padding: 20px;">
+      <div style="font-family: var(--font-serif); font-size: 32px; color: var(--accent); font-weight:600; line-height:1;">01</div>
+      <div style="font-weight: 500; margin-top: 12px; font-size: 15px;">AI 不是抽屉，是工作的另一半</div>
+      <p style="font-size: 13px; color: var(--ink-3); line-height: 1.6; margin: 6px 0 0;">左侧 AI 侧栏始终在场，所有上下文（当前 PRD、选中段落、关联原型）以芯片形式可见可控。</p>
+    </div>
+    <div style="border:1px solid var(--line); border-radius: var(--r-md); padding: 20px;">
+      <div style="font-family: var(--font-serif); font-size: 32px; color: var(--accent); font-weight:600; line-height:1;">02</div>
+      <div style="font-weight: 500; margin-top: 12px; font-size: 15px;">选中即对话</div>
+      <p style="font-size: 13px; color: var(--ink-3); line-height: 1.6; margin: 6px 0 0;">文字段落、原型按钮、版本差异——选中什么，AI 就懂什么。就地浮出快捷动作，深聊则去侧栏。</p>
+    </div>
+    <div style="border:1px solid var(--line); border-radius: var(--r-md); padding: 20px;">
+      <div style="font-family: var(--font-serif); font-size: 32px; color: var(--accent); font-weight:600; line-height:1;">03</div>
+      <div style="font-weight: 500; margin-top: 12px; font-size: 15px;">PRD ↔ 原型契约图</div>
+      <p style="font-size: 13px; color: var(--ink-3); line-height: 1.6; margin: 6px 0 0;">把关联做成可视化双轨——一条线代表一处契约。失衡时自动变红，AI 给修复方案。</p>
+    </div>
+    <div style="border:1px solid var(--line); border-radius: var(--r-md); padding: 20px;">
+      <div style="font-family: var(--font-serif); font-size: 32px; color: var(--accent); font-weight:600; line-height:1;">04</div>
+      <div style="font-weight: 500; margin-top: 12px; font-size: 15px;">PRD 与原型共享版本时间线</div>
+      <p style="font-size: 13px; color: var(--ink-3); line-height: 1.6; margin: 6px 0 0;">不再是各自一套版本号。一次提交可以同时影响两边，回滚也是一起回。</p>
+    </div>
+    <div style="border:1px solid var(--line); border-radius: var(--r-md); padding: 20px;">
+      <div style="font-family: var(--font-serif); font-size: 32px; color: var(--accent); font-weight:600; line-height:1;">05</div>
+      <div style="font-weight: 500; margin-top: 12px; font-size: 15px;">评论可以钉在任何东西上</div>
+      <p style="font-size: 13px; color: var(--ink-3); line-height: 1.6; margin: 6px 0 0;">文字、按钮、版本差异、甚至 AI 的某条建议。评审被组织成可勾选清单，AI 自动生成纪要。</p>
+    </div>
+    <div style="border:1px solid var(--line); border-radius: var(--r-md); padding: 20px;">
+      <div style="font-family: var(--font-serif); font-size: 32px; color: var(--accent); font-weight:600; line-height:1;">06</div>
+      <div style="font-weight: 500; margin-top: 12px; font-size: 15px;">克制的视觉语言</div>
+      <p style="font-size: 13px; color: var(--ink-3); line-height: 1.6; margin: 6px 0 0;">浅灰白底 · 红橙强调 · AI 紫为唯一辅助色。Serif 用于标题与正文叙事，Mono 用于编号与版本。</p>
+    </div>
+  </div>
+</section>
+
+<footer class="doc-footer">
+  <span>© 2026 · 内部低保真原型</span>
+  <span>v0.1 · 2026/05/07 · 9 屏幕</span>
+</footer>
+
+<script>
+  // 简单交互：选中态高亮可点击切换（演示用）
+  document.querySelectorAll('.anchor').forEach(el => {
+    el.addEventListener('click', () => {
+      document.querySelectorAll('.prd-prose .selected').forEach(s => s.classList.remove('selected'));
+      el.classList.add('selected');
+    });
+  });
+</script>
+</body>
+</html>
